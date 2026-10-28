@@ -9,6 +9,7 @@ import ordersRoutes from "./routes/orders.routes.js";
 import { sequelize } from "./db.js";
 import { User, Product, Order } from "./models/models.js";
 import { runSeeders } from "./seeders/seed.js";
+import { migrateOrderStatus } from "./models/Order.js";
 
 dotenv.config();
 
@@ -28,6 +29,7 @@ try {
   app.use(ordersRoutes);
 
   await sequelize.sync();
+  await migrateOrderStatus();
   await runSeeders();
   app.listen(PORT);
 

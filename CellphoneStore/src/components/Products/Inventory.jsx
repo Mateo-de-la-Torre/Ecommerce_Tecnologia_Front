@@ -6,6 +6,13 @@ import { AuthenticationContext } from "../Services/Auth/auth.context";
 import { errorToast, successToast } from "../Notification/Notification";
 import { productsApi } from "../Services/api";
 import ConfirmModal from "../ConfirmModal/ConfirmModal";
+import ProductFilters from "../ProductFilters/ProductFilters";
+import {
+  CATEGORIES,
+  getCategoryLabel,
+  filterProducts,
+  EMPTY_FILTERS,
+} from "../Utils/products";
 
 // Estado inicial del formulario (también se usa para limpiarlo tras guardar)
 const initialProductForm = {
@@ -17,14 +24,6 @@ const initialProductForm = {
   active: true,
   stock: "",
 };
-
-const CATEGORIES = [
-  { value: "Cellphones", label: "Celulares" },
-  { value: "Accesories", label: "Accesorios" },
-];
-
-const getCategoryLabel = (value) =>
-  CATEGORIES.find((c) => c.value === value)?.label || value;
 
 const validateProduct = (form) => {
   const errors = {};
@@ -59,6 +58,7 @@ const Inventory = ({ products = [], setProducts }) => {
   const [savingProduct, setSavingProduct] = useState(false); // deshabilita el botón mientras se guarda
   const [productToToggle, setProductToToggle] = useState(null); // producto pendiente de dar de baja/reactivar
   const [togglingId, setTogglingId] = useState(null); // id del producto cuyo estado se está cambiando
+  const [filters, setFilters] = useState(EMPTY_FILTERS);
 
   // Vuelve el formulario a su estado inicial y sale del modo edición.
   const resetForm = () => {
@@ -196,6 +196,8 @@ const Inventory = ({ products = [], setProducts }) => {
       setTogglingId(null);
     }
   };
+
+  const filteredProducts = filterProducts(products, filters, { matchId: true });
 
   return (
     <div className="admin-panel container mt-4">
@@ -363,7 +365,15 @@ const Inventory = ({ products = [], setProducts }) => {
 
       {/* Sección 2: tabla con todos los productos cargados */}
       <section>
-        <h2 className="mb-4">Productos existentes</h2>
+        <h2 className="mb-3">Productos existentes</h2>
+        <ProductFilters
+          filters={filters}
+          onChange={setFilters}
+          showing={filteredProducts.length}
+          total={products.length}
+          searchPlaceholder="Buscar por nombre o ID..."
+          showStatus
+        />
         <Table responsive bordered hover className="align-middle">
           <thead className="table-light">
             <tr>
@@ -377,7 +387,14 @@ const Inventory = ({ products = [], setProducts }) => {
             </tr>
           </thead>
           <tbody>
-            {products.map((product) => (
+            {filteredProducts.length === 0 && (
+              <tr>
+                <td colSpan={7} className="text-center text-secondary">
+                  No hay productos que coincidan con la búsqueda.
+                </td>
+              </tr>
+            )}
+            {filteredProducts.map((product) => (
               <tr
                 key={product.id}
                 className={editingProductId === product.id ? "table-active" : ""}

@@ -1,4 +1,5 @@
 import { Order, Product, User } from "../models/models.js";
+import { ORDER_STATUSES } from "../models/Order.js";
 
 // --- MIDDLEWARE ---
 
@@ -78,10 +79,20 @@ export const createOrder = async (req, res) => {
 export const updateOrder = async (req, res) => {
   try {
     const { id } = req.params;
-    const { total } = req.body;
+    const { total, status } = req.body;
 
-    if (!total || total <= 0)
+    if (total === undefined && status === undefined)
+      return res
+        .status(400)
+        .json({ message: "Indicá el estado o el total a actualizar" });
+
+    if (total !== undefined && !(Number(total) > 0))
       return res.status(400).json({ message: "El total debe ser mayor a 0" });
+
+    if (status !== undefined && !ORDER_STATUSES.includes(status))
+      return res.status(400).json({
+        message: `Estado inválido. Valores posibles: ${ORDER_STATUSES.join(", ")}`,
+      });
 
     const order = await Order.findByPk(id);
     if (!order) return res.status(404).json({ message: "Orden no encontrada" });
@@ -94,7 +105,10 @@ export const updateOrder = async (req, res) => {
         .status(403)
         .json({ message: "No tenés permiso sobre esta orden" });
 
-    await order.update({ total });
+    await order.update({
+      ...(total !== undefined && { total }),
+      ...(status !== undefined && { status }),
+    });
     res.json(order);
   } catch (error) {
     res.status(500).json({ message: "Error al actualizar la orden" });
