@@ -12,11 +12,26 @@ const CartForm = () => {
     updateQuantity,
     removeFromCart,
     clearCart,
+    getMaxQuantity,
+    cartNotices,
   } = useCart();
 
   return (
     <div className="CartForm">
       <h1 className="mb-4">Carrito de Compras</h1>
+
+      {cartNotices.removed.length > 0 && (
+        <div className="alert alert-warning" role="alert">
+          Se quitaron productos que ya no están disponibles o no tienen stock:{" "}
+          {cartNotices.removed.join(", ")}.
+        </div>
+      )}
+      {cartNotices.adjusted.length > 0 && (
+        <div className="alert alert-warning" role="alert">
+          Se ajustó la cantidad al stock disponible:{" "}
+          {cartNotices.adjusted.join(", ")}.
+        </div>
+      )}
 
       {cartItems.length === 0 ? (
         <div className="alert alert-secondary" role="status">
@@ -54,6 +69,12 @@ const CartForm = () => {
                       <Button
                         variant="outline-secondary"
                         size="sm"
+                        disabled={item.quantity >= getMaxQuantity(item)}
+                        title={
+                          item.quantity >= getMaxQuantity(item)
+                            ? `Stock disponible: ${item.stock}`
+                            : undefined
+                        }
                         onClick={() =>
                           updateQuantity(item.id, item.quantity + 1)
                         }

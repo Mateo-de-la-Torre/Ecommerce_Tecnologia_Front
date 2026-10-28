@@ -6,6 +6,7 @@ const ContacForm = () => {
   const [form, setForm] = useState({
     name: "",
     email: "",
+    asunto: "",
     message: "",
   });
 
@@ -62,7 +63,7 @@ const ContacForm = () => {
   <div className="container d-flex flex-column align-items-center mt-5">
     
     
-    <h2 className="fw-bold mb-2 text-center" style={{ color: "#111418", fontSize: "2.2rem" }}>
+    <h2 className="fw-bold mb-2 text-center" style={{ color: "var(--bs-emphasis-color)", fontSize: "2.2rem" }}>
       Ponte en contacto con nuestros expertos
     </h2>
     <p className="text-center text-muted mb-5" style={{ maxWidth: "600px" }}>

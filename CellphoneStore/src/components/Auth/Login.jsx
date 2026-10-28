@@ -1,12 +1,14 @@
 import { useState, useRef, useContext } from "react";
 import { Button, Card, Col, Form, FormGroup, Row } from "react-bootstrap";
 import { errorToast, successToast } from "../Notification/Notification";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import { AuthenticationContext } from "../Services/Auth/auth.context";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
+import { authApi } from "../Services/api";
 
 const Login = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { handleUserLogin } = useContext(AuthenticationContext);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -36,38 +38,15 @@ const Login = () => {
       return;
     }
 
-    if (
-      !password.length ||
-      password.length < 8 ||
-      !/[A-Z]/.test(password) ||
-      !/\d/.test(password)
-    ) {
+    if (!password.length) {
       setErrors({ email: false, password: true });
-      errorToast(
-        "Debes completar la contraseña, mínimo 8 caracteres, una mayúscula y un número.",
-      );
+      errorToast("Ingresá tu contraseña.");
       passwordRef.current.focus();
       return;
     }
 
     try {
-      const response = await fetch("http://localhost:3000/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          email,
-          password,
-        }),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        errorToast(errorData.message || "Error al iniciar sesión");
-        return;
-      }
-      const token = await response.json();
+      const token = await authApi.login(email, password);
 
       handleUserLogin(token);
 
@@ -75,11 +54,11 @@ const Login = () => {
 
       successToast("Ha iniciado sesión");
 
-      navigate("/home");
-      
+      navigate(location.state?.from || "/home", { replace: true });
+
     } catch (error) {
       console.error(error);
-      errorToast("No se pudo conectar con el servidor");
+      errorToast(error.message || "Error al iniciar sesión");
     }
   };
 
@@ -94,7 +73,7 @@ const Login = () => {
           width: "100%",
           maxWidth: "600px",
           borderRadius: "20px",
-          backgroundColor: "#f8f9fb",
+          backgroundColor: "var(--auth-card-bg)",
         }}
       >
         <Card.Body className="p-5">
@@ -102,7 +81,7 @@ const Login = () => {
             <h2
               className="fw-bold"
               style={{
-                color: "#111418",
+                color: "var(--bs-emphasis-color)",
                 fontSize: "2.2rem",
               }}
             >
@@ -180,7 +159,7 @@ const Login = () => {
                     top: "50%",
                     transform: "translateY(-50%)",
                     cursor: "pointer",
-                    color: "#6c757d",
+                    color: "var(--bs-secondary-color)",
                     fontSize: "1.1rem",
                   }}
                 >
@@ -190,8 +169,7 @@ const Login = () => {
 
               {errors.password && (
                 <p className="text-danger mt-2 mb-0">
-                  Debes completar la contraseña, mínimo 7 caracteres, una
-                  mayúscula y un número.
+                  Debes ingresar tu contraseña.
                 </p>
               )}
             </FormGroup>
@@ -201,7 +179,7 @@ const Login = () => {
               className="w-100 mb-3"
               style={{
                 height: "60px",
-                background: "linear-gradient(90deg,#030712,#0f172a,#030712)",
+                background: "var(--auth-button-bg)",
                 border: "none",
                 borderRadius: "8px",
                 fontWeight: "700",
@@ -222,7 +200,7 @@ const Login = () => {
               variant="outline-secondary"
               className="w-100"
               type="button"
-              onClick={() => navigate("/register")}
+              onClick={() => navigate("/register", { state: location.state })}
               style={{
                 height: "55px",
                 borderRadius: "8px",

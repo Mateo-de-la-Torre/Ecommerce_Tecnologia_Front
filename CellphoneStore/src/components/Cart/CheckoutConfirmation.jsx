@@ -1,64 +1,67 @@
-import { useState, useContext } from "react";
+import { useState, useContext, useRef } from "react";
 import Button from "react-bootstrap/Button";
 import Table from "react-bootstrap/Table";
 import { useNavigate } from "react-router";
 import { errorToast } from "../Notification/Notification";
 import { AuthenticationContext } from "../Services/Auth/auth.context";
 import { useCart } from "./UseCart";
+import { ordersApi } from "../Services/api";
 
-const CheckoutConfirmation = () => {
+const CheckoutConfirmation = ({ onPurchase }) => {
   const { cartItems, totalPrice, itemCount, clearCart } = useCart();
   const { token } = useContext(AuthenticationContext);
   const [confirmation, setConfirmation] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
+  const submittingRef = useRef(false);
   const navigate = useNavigate();
+
+  const goToLogin = () =>
+    navigate("/login", { state: { from: "/cart/checkout" } });
 
   //chequea que este logueado si tiene token, si no lo está le muestra una alarta y lo redirige a logearse
   const handleConfirmPurchase = async () => {
+    if (submittingRef.current) return;
+
     if (!token) {
       errorToast("Debes iniciar sesión para confirmar la compra.");
-      navigate("/login");
+      goToLogin();
       return;
     }
 
+    submittingRef.current = true;
+    setSubmitting(true);
+
     try {
       //guarda el precio y la lista de producto de la orden a la BDD
-      const response = await fetch("http://localhost:3000/order", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          items: cartItems.map((item) => ({
-            productId: item.id,
-            quantity: item.quantity,
-          })),
-        }),
-      });
-
-      if (response.status === 401) {
-        errorToast("Debes iniciar sesión para confirmar la compra.");
-        navigate("/login");
-        return;
-      }
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || "Error al crear la orden");
-      }
+      const order = await ordersApi.create(
+        cartItems.map((item) => ({
+          productId: item.id,
+          quantity: item.quantity,
+        })),
+      );
 
       //recibe la respuesta del servidor y guarda los datos de la compra confirmada
-      const order = await response.json();
       setConfirmation({
         orderNumber: order.id,
         items: cartItems,
         itemCount,
-        totalPrice,
+        totalPrice: Number(order.total ?? totalPrice),
       });
       clearCart();
+      onPurchase?.();
     } catch (error) {
       console.error(error);
+
+      if (error.status === 401) {
+        goToLogin();
+        return;
+      }
+
+      onPurchase?.();
       errorToast(error.message || "No se pudo confirmar la compra");
+    } finally {
+      submittingRef.current = false;
+      setSubmitting(false);
     }
   };
 
@@ -123,8 +126,12 @@ const CheckoutConfirmation = () => {
                 <h4>Total: ${totalPrice.toLocaleString()}</h4>
               </div>
 
-              <Button variant="success" onClick={handleConfirmPurchase}>
-                Confirmar compra
+              <Button
+                variant="success"
+                onClick={handleConfirmPurchase}
+                disabled={submitting}
+              >
+                {submitting ? "Procesando..." : "Confirmar compra"}
               </Button>
             </div>
           )}

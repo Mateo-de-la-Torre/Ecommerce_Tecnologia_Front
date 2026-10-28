@@ -15,5 +15,7 @@ export const decodeToken = (token) => {
   }
 };
 
+export const canPurchase = (user) => !user || user.role === "user";
+
 
  

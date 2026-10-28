@@ -1,32 +1,38 @@
-import { Navbar, Container, Nav, Form, Button } from "react-bootstrap";
+import { Navbar, Container, Nav } from "react-bootstrap";
 import { FaRegUser } from "react-icons/fa";
 import { BiSun, BiMoon } from "react-icons/bi";
 import { MdOutlineShoppingCart } from "react-icons/md";
-import { useContext } from "react";
+import { useContext, useState } from "react";
 import { useNavigate } from "react-router";
 import { AuthenticationContext } from "../Services/Auth/auth.context";
 import { CartContext } from "../Cart/CartContext";
+import { canPurchase } from "../Utils/auth";
+import { useTheme } from "../Services/theme";
+import ConfirmModal from "../ConfirmModal/ConfirmModal";
 
 const Header = () => {
   const { user, isAuthenticated, handleUserLogout } = useContext(
     AuthenticationContext,
   );
   const { itemCount } = useContext(CartContext);
+  const { theme, toggleTheme } = useTheme();
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const navigate = useNavigate();
 
   const handleLogout = () => {
+    setShowLogoutConfirm(false);
     handleUserLogout();
     navigate("/login");
   };
 
   return (
-    <Navbar expand="lg" bg="white" variant="light" className="sticky-top">
+    <Navbar expand="lg" className="sticky-top">
       <Container>
         <Navbar.Brand href="/" className="text-primary">
           TECHPRECISE
         </Navbar.Brand>
 
-        <Navbar.Toggle aria-controls="navbar-menu" border-0 />
+        <Navbar.Toggle aria-controls="navbar-menu" className="border-0" />
 
         <Navbar.Collapse id="navbar-menu">
           <Nav className="mx-auto">
@@ -43,8 +49,12 @@ const Header = () => {
             {isAuthenticated && user?.role !== "user" && (
               <Nav.Link href="/inventory">Inventario</Nav.Link>
             )}
-            <Nav.Link href="/contact-Us">Contacto</Nav.Link>
-            <Nav.Link href="/faq">Preguntas Frecuentes</Nav.Link>
+            {canPurchase(user) && (
+              <Nav.Link href="/contact-Us">Contacto</Nav.Link>
+            )}
+            {canPurchase(user) && (
+              <Nav.Link href="/faq">Preguntas Frecuentes</Nav.Link>
+            )}
           </Nav>
 
           {isAuthenticated ? (
@@ -56,21 +66,25 @@ const Header = () => {
                 <FaRegUser size={14} className="me-1" />
                 {user.email}
               </span>
-              <Nav.Link onClick={handleLogout} className="text-dark p-0">
+              <Nav.Link
+                onClick={() => setShowLogoutConfirm(true)}
+                className="text-body p-0"
+              >
                 Salir
               </Nav.Link>
             </Nav>
           ) : (
             <Nav.Link
               href="/login"
-              className="text-dark d-flex align-items-center gap-1 p-0"
+              className="text-body d-flex align-items-center gap-1 p-0"
             >
               <FaRegUser size={24} className="text-secondary" />
             </Nav.Link>
           )}
 
+          {canPurchase(user) && (
           <Nav className="ms-lg-3 mt-2 mt-lg-0">
-            <Nav.Link href="/cart" className="text-dark p-0 position-relative">
+            <Nav.Link href="/cart" className="text-body p-0 position-relative">
               <MdOutlineShoppingCart size={24} />
               {itemCount > 0 ? (
                 <span
@@ -82,8 +96,32 @@ const Header = () => {
               ) : null}
             </Nav.Link>
           </Nav>
+          )}
+
+          <button
+            type="button"
+            className="theme-toggle btn btn-link text-body p-0 ms-lg-3 mt-2 mt-lg-0"
+            onClick={toggleTheme}
+            aria-label={
+              theme === "dark" ? "Activar modo claro" : "Activar modo oscuro"
+            }
+            title={theme === "dark" ? "Modo claro" : "Modo oscuro"}
+          >
+            {theme === "dark" ? <BiSun size={22} /> : <BiMoon size={22} />}
+          </button>
         </Navbar.Collapse>
       </Container>
+
+      <ConfirmModal
+        show={showLogoutConfirm}
+        title="Cerrar sesión"
+        confirmLabel="Cerrar sesión"
+        confirmVariant="danger"
+        onConfirm={handleLogout}
+        onCancel={() => setShowLogoutConfirm(false)}
+      >
+        ¿Estás seguro que querés cerrar sesión?
+      </ConfirmModal>
     </Navbar>
   );
 };

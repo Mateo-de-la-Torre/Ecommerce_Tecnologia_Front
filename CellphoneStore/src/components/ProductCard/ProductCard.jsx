@@ -1,13 +1,18 @@
 import { useContext } from "react"; 
 import { CartContext } from "../Cart/CartContext";
+import { AuthenticationContext } from "../Services/Auth/auth.context";
+import { canPurchase } from "../Utils/auth";
 import Button from "react-bootstrap/Button";
 import Card from "react-bootstrap/Card";
 
 
 function ProductCard({ product }) {
 
-  const { addToCart } = useContext(CartContext);
-  
+  const { addToCart, getMaxQuantity } = useContext(CartContext);
+  const { user } = useContext(AuthenticationContext);
+  const outOfStock = getMaxQuantity(product) <= 0;
+  const isCustomer = canPurchase(user);
+
   return (
     <Card className="product-card shadow-sm border-0 h-100">
       <Card.Img
@@ -30,13 +35,19 @@ function ProductCard({ product }) {
 
         <h4 className="mt-auto">${product.price.toLocaleString()}</h4>
 
-        <Button variant="dark" onClick={() => {
-          console.log("Hiciste clic en:", product.name);
-          addToCart(product);
-        }}
-        >
-          Añadir al Carrito
-        </Button>
+        {isCustomer ? (
+          <Button
+            variant="dark"
+            disabled={outOfStock}
+            onClick={() => addToCart(product)}
+          >
+            {outOfStock ? "Sin stock" : "Añadir al Carrito"}
+          </Button>
+        ) : (
+          <p className="text-muted small mb-0">
+            Stock: {product.stock ?? "—"} · Modo administración
+          </p>
+        )}
       </Card.Body>
     </Card >
   );

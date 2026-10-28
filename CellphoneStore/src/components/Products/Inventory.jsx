@@ -1,10 +1,11 @@
-import React, { useState, useContext } from "react";
+import { useState, useContext } from "react";
 import Table from "react-bootstrap/Table";
 import Form from "react-bootstrap/Form";
 import Button from "react-bootstrap/Button";
-import Modal from "react-bootstrap/Modal";
 import { AuthenticationContext } from "../Services/Auth/auth.context";
 import { errorToast, successToast } from "../Notification/Notification";
+import { productsApi } from "../Services/api";
+import ConfirmModal from "../ConfirmModal/ConfirmModal";
 
 // Estado inicial del formulario (también se usa para limpiarlo tras guardar)
 const initialProductForm = {
@@ -17,11 +18,43 @@ const initialProductForm = {
   stock: "",
 };
 
-const CATEGORIES = ["Celulares", "Accesorios"];
+const CATEGORIES = [
+  { value: "Cellphones", label: "Celulares" },
+  { value: "Accesories", label: "Accesorios" },
+];
+
+const getCategoryLabel = (value) =>
+  CATEGORIES.find((c) => c.value === value)?.label || value;
+
+const validateProduct = (form) => {
+  const errors = {};
+  const price = Number(form.price);
+  const stock = Number(form.stock);
+
+  if (!form.name.trim()) errors.name = "El nombre es obligatorio.";
+
+  if (!form.image.trim()) errors.image = "La imagen es obligatoria.";
+  else if (!/^(https?:\/\/|\/)/.test(form.image.trim()))
+    errors.image =
+      "Usá una ruta de /public (ej. /phones/Iphone15.webp) o una URL https://";
+
+  if (!form.category) errors.category = "Elegí una categoría.";
+
+  if (form.price === "") errors.price = "El precio es obligatorio.";
+  else if (!(price > 0)) errors.price = "El precio tiene que ser mayor a 0.";
+
+  if (form.stock === "") errors.stock = "El stock es obligatorio.";
+  else if (!Number.isInteger(stock) || stock < 0)
+    errors.stock = "El stock tiene que ser un número entero, 0 o mayor.";
+
+  return errors;
+};
 
 const Inventory = ({ products = [], setProducts }) => {
   const { token } = useContext(AuthenticationContext); // credencial para los pedidos protegidos
   const [productForm, setProductForm] = useState(initialProductForm); // datos del formulario
+  const [formErrors, setFormErrors] = useState({});
+  const [imageError, setImageError] = useState(false);
   const [editingProductId, setEditingProductId] = useState(null); // si tiene id, estamos editando; si es null, creando
   const [savingProduct, setSavingProduct] = useState(false); // deshabilita el botón mientras se guarda
   const [productToToggle, setProductToToggle] = useState(null); // producto pendiente de dar de baja/reactivar
@@ -30,6 +63,8 @@ const Inventory = ({ products = [], setProducts }) => {
   // Vuelve el formulario a su estado inicial y sale del modo edición.
   const resetForm = () => {
     setProductForm(initialProductForm);
+    setFormErrors({});
+    setImageError(false);
     setEditingProductId(null);
   };
 
@@ -41,11 +76,15 @@ const Inventory = ({ products = [], setProducts }) => {
       ...current,
       [name]: type === "checkbox" ? checked : value,
     }));
+    setFormErrors((current) => ({ ...current, [name]: undefined }));
+    if (name === "image") setImageError(false);
   };
 
   // Carga los datos de un producto en el formulario para editarlo.
   const handleEditProduct = (product) => {
     setEditingProductId(product.id);
+    setFormErrors({});
+    setImageError(false);
     setProductForm({
       name: product.name || "",
       image: product.image || "",
@@ -55,6 +94,7 @@ const Inventory = ({ products = [], setProducts }) => {
       active: Boolean(product.active),
       stock: product.stock?.toString() || "",
     });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   // Guarda el producto: crea uno nuevo (POST) o actualiza el existente (PUT).
@@ -62,14 +102,10 @@ const Inventory = ({ products = [], setProducts }) => {
     event.preventDefault(); // evita que el formulario recargue la página
 
     // Validación de campos obligatorios antes de enviar al backend.
-    if (
-      !productForm.name ||
-      !productForm.image ||
-      !productForm.category ||
-      !productForm.price ||
-      !productForm.stock
-    ) {
-      errorToast("Nombre, imagen, categoría, precio y stock son obligatorios.");
+    const errors = validateProduct(productForm);
+    if (Object.keys(errors).length) {
+      setFormErrors(errors);
+      errorToast("Revisá los campos marcados en rojo.");
       return;
     }
 
@@ -80,11 +116,11 @@ const Inventory = ({ products = [], setProducts }) => {
 
     // Convertimos precio y stock a número antes de mandarlos.
     const payload = {
-      name: productForm.name,
-      image: productForm.image,
+      name: productForm.name.trim(),
+      image: productForm.image.trim(),
       category: productForm.category,
       price: Number(productForm.price),
-      description: productForm.description,
+      description: productForm.description.trim(),
       active: productForm.active,
       stock: Number(productForm.stock),
     };
@@ -93,26 +129,8 @@ const Inventory = ({ products = [], setProducts }) => {
 
     try {
       // Si estamos editando usamos PUT sobre el id; si no, POST para crear.
-      const method = editingProductId ? "PUT" : "POST";
-      const url = editingProductId
-        ? `http://localhost:3000/products/${editingProductId}`
-        : "http://localhost:3000/products";
-
-      const response = await fetch(url, {
-        method,
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify(payload),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.message || "No se pudo guardar el producto.");
-      }
-
       if (editingProductId) {
+        await productsApi.update(editingProductId, payload);
         // El backend devuelve solo un mensaje al actualizar, así que
         // reconstruimos el producto editado en el estado local.
         const updatedProduct = { id: editingProductId, ...payload };
@@ -125,7 +143,7 @@ const Inventory = ({ products = [], setProducts }) => {
       } else {
         // Al crear, el backend sí devuelve el producto nuevo (con su id),
         // así que lo agregamos a la lista existente.
-        const newProduct = await response.json();
+        const newProduct = await productsApi.create(payload);
         setProducts((current) => [...current, newProduct]);
         successToast("Producto creado correctamente.");
       }
@@ -147,11 +165,6 @@ const Inventory = ({ products = [], setProducts }) => {
     setProductToToggle(product);
   };
 
-  // Cierra el modal y olvida el producto seleccionado.
-  const closeToggleConfirm = () => {
-    setProductToToggle(null);
-  };
-
   // Da de baja o reactiva el producto seleccionado cambiando su flag `active`
   // (baja lógica). Se ejecuta al confirmar en el modal.
   const confirmToggleActive = async () => {
@@ -164,24 +177,7 @@ const Inventory = ({ products = [], setProducts }) => {
 
     try {
       // Baja lógica: actualizamos el flag `active` en vez de borrar el producto.
-      const response = await fetch(
-        `http://localhost:3000/products/${product.id}`,
-        {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({ ...product, active: nextActive }),
-        },
-      );
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(
-          errorData.message || "No se pudo actualizar el producto.",
-        );
-      }
+      await productsApi.update(product.id, { ...product, active: nextActive });
 
       setProducts((current) =>
         current.map((item) =>
@@ -211,85 +207,133 @@ const Inventory = ({ products = [], setProducts }) => {
       {/* Sección 1: formulario para crear o editar un producto */}
       <section className="mb-5">
         {/* El título cambia según estemos creando o editando */}
-        <h2>{editingProductId ? "Editar producto" : "Agregar producto"}</h2>
-        <Form onSubmit={handleSaveProduct}>
+        <h2>
+          {editingProductId
+            ? `Editar producto #${editingProductId}`
+            : "Agregar producto"}
+        </h2>
+        <Form onSubmit={handleSaveProduct} noValidate>
           <div className="row gy-3">
             <div className="col-md-6">
-              <Form.Group>
+              <Form.Group controlId="product-name">
                 <Form.Label>Nombre</Form.Label>
                 <Form.Control
                   name="name"
                   value={productForm.name}
                   onChange={handleInputChange}
                   placeholder="Nombre del producto"
+                  isInvalid={!!formErrors.name}
                 />
+                <Form.Control.Feedback type="invalid">
+                  {formErrors.name}
+                </Form.Control.Feedback>
               </Form.Group>
             </div>
             <div className="col-md-6">
-              <Form.Group>
-                <Form.Label>Imagen (URL)</Form.Label>
+              <Form.Group controlId="product-image">
+                <Form.Label>Imagen</Form.Label>
                 <Form.Control
                   name="image"
                   value={productForm.image}
                   onChange={handleInputChange}
-                  placeholder="https://..."
+                  placeholder="/phones/Iphone15.webp o https://..."
+                  isInvalid={!!formErrors.image}
                 />
+                <Form.Control.Feedback type="invalid">
+                  {formErrors.image}
+                </Form.Control.Feedback>
+                <Form.Text muted>
+                  Ruta de una imagen de la carpeta <code>public</code> o una URL.
+                </Form.Text>
               </Form.Group>
             </div>
             <div className="col-md-4">
-              <Form.Group>
+              <Form.Group controlId="product-category">
                 <Form.Label>Categoría</Form.Label>
                 <Form.Select
                   name="category"
                   value={productForm.category}
                   onChange={handleInputChange}
+                  isInvalid={!!formErrors.category}
                 >
                   <option value="">Seleccionar categoría</option>
                   {CATEGORIES.map((category) => (
-                    <option key={category} value={category}>
-                      {category}
+                    <option key={category.value} value={category.value}>
+                      {category.label}
                     </option>
                   ))}
                 </Form.Select>
+                <Form.Control.Feedback type="invalid">
+                  {formErrors.category}
+                </Form.Control.Feedback>
               </Form.Group>
             </div>
             <div className="col-md-4">
-              <Form.Group>
+              <Form.Group controlId="product-price">
                 <Form.Label>Precio</Form.Label>
                 <Form.Control
                   name="price"
                   type="number"
+                  min="0.01"
                   step="0.01"
                   value={productForm.price}
                   onChange={handleInputChange}
                   placeholder="0.00"
+                  isInvalid={!!formErrors.price}
                 />
+                <Form.Control.Feedback type="invalid">
+                  {formErrors.price}
+                </Form.Control.Feedback>
               </Form.Group>
             </div>
             <div className="col-md-4">
-              <Form.Group>
+              <Form.Group controlId="product-stock">
                 <Form.Label>Stock</Form.Label>
                 <Form.Control
                   name="stock"
                   type="number"
+                  min="0"
+                  step="1"
                   value={productForm.stock}
                   onChange={handleInputChange}
                   placeholder="Cantidad"
+                  isInvalid={!!formErrors.stock}
                 />
+                <Form.Control.Feedback type="invalid">
+                  {formErrors.stock}
+                </Form.Control.Feedback>
               </Form.Group>
             </div>
-            <div className="col-12">
-              <Form.Group>
+            <div className="col-md-9">
+              <Form.Group controlId="product-description">
                 <Form.Label>Descripción</Form.Label>
                 <Form.Control
                   name="description"
                   as="textarea"
-                  rows={3}
+                  rows={4}
                   value={productForm.description}
                   onChange={handleInputChange}
                   placeholder="Descripción del producto"
                 />
               </Form.Group>
+            </div>
+            <div className="col-md-3">
+              <Form.Label>Vista previa</Form.Label>
+              <div className="inventory-preview border rounded d-flex align-items-center justify-content-center">
+                {productForm.image.trim() && !imageError ? (
+                  <img
+                    src={productForm.image.trim()}
+                    alt={productForm.name || "Vista previa del producto"}
+                    onError={() => setImageError(true)}
+                  />
+                ) : (
+                  <span className="text-muted small text-center px-2">
+                    {imageError
+                      ? "No se encontró la imagen"
+                      : "Sin imagen"}
+                  </span>
+                )}
+              </div>
             </div>
             <div className="col-12 d-flex align-items-center gap-3">
               <Form.Check
@@ -334,12 +378,17 @@ const Inventory = ({ products = [], setProducts }) => {
           </thead>
           <tbody>
             {products.map((product) => (
-              <tr key={product.id}>
+              <tr
+                key={product.id}
+                className={editingProductId === product.id ? "table-active" : ""}
+              >
                 <td>{product.id}</td>
                 <td>{product.name}</td>
-                <td>{product.category}</td>
+                <td>{getCategoryLabel(product.category)}</td>
                 <td>${Number(product.price).toLocaleString()}</td>
-                <td>{product.stock}</td>
+                <td className={product.stock === 0 ? "text-danger fw-bold" : ""}>
+                  {product.stock}
+                </td>
                 <td>{product.active ? "Sí" : "No"}</td>
                 <td className="d-flex gap-2">
                   {/* Botón Editar: carga el producto en el formulario de arriba */}
@@ -369,26 +418,20 @@ const Inventory = ({ products = [], setProducts }) => {
       </section>
 
       {/* Modal de confirmación: pide aprobar antes de dar de baja o reactivar */}
-      <Modal show={!!productToToggle} onHide={closeToggleConfirm} centered>
-        <Modal.Header closeButton>
-          <Modal.Title>Confirmar eliminación</Modal.Title>
-        </Modal.Header>
-        <Modal.Body>
-          ¿Querés eliminar el producto #{productToToggle?.id}?
-        </Modal.Body>
-        <Modal.Footer>
-          <Button variant="secondary" onClick={closeToggleConfirm}>
-            Cancelar
-          </Button>
-          <Button
-            variant="danger"
-            onClick={confirmToggleActive}
-            disabled={togglingId === productToToggle?.id}
-          >
-            {togglingId === productToToggle?.id ? "Eliminando..." : "Eliminar"}
-          </Button>
-        </Modal.Footer>
-      </Modal>
+      <ConfirmModal
+        show={!!productToToggle}
+        title={
+          productToToggle?.active ? "Confirmar baja" : "Confirmar reactivación"
+        }
+        confirmLabel={productToToggle?.active ? "Dar de baja" : "Reactivar"}
+        confirmVariant={productToToggle?.active ? "danger" : "success"}
+        onConfirm={confirmToggleActive}
+        onCancel={() => setProductToToggle(null)}
+      >
+        {productToToggle?.active
+          ? `¿Querés dar de baja "${productToToggle?.name}"? Dejará de mostrarse en la tienda.`
+          : `¿Querés reactivar "${productToToggle?.name}"? Volverá a mostrarse en la tienda.`}
+      </ConfirmModal>
     </div>
   );
 };

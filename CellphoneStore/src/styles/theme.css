@@ -5,7 +5,59 @@
   --my-tertiary: #64748b;
   --my-neutral: #f8fafc;
   --body-bg: #ffffff;
+  --my-border: #eeeeee;
   --font-family: "Inter", system-ui, -apple-system, sans-serif;
+
+  --auth-card-bg: #f8f9fb;
+  --auth-button-bg: linear-gradient(90deg, #030712, #0f172a, #030712);
+  --contact-card-bg: #ffffff;
+  --contact-card-border: #e2e8f0;
+  --contact-label: #4a5568;
+  --contact-input-bg: #f8fafc;
+  --contact-input-bg-focus: #ffffff;
+  --contact-input-border: #cbd5e1;
+  --contact-input-color: #1a202c;
+  --contact-submit-bg: #111418;
+  --contact-submit-bg-hover: #2d3748;
+  --contact-muted: #718096;
+}
+
+[data-bs-theme="dark"] {
+  --my-primary: #4d8dff;
+  --my-secondary: #e6e8eb;
+  --my-tertiary: #9aa4b2;
+  --my-neutral: #161b22;
+  --body-bg: #0d1117;
+  --my-border: #2a313c;
+
+  --auth-card-bg: #161b22;
+  --auth-button-bg: linear-gradient(90deg, #1e293b, #334155, #1e293b);
+  --contact-card-bg: #161b22;
+  --contact-card-border: #2a313c;
+  --contact-label: #9aa4b2;
+  --contact-input-bg: #0d1117;
+  --contact-input-bg-focus: #11161d;
+  --contact-input-border: #2a313c;
+  --contact-input-color: #e6e8eb;
+  --contact-submit-bg: #2b3442;
+  --contact-submit-bg-hover: #3a4556;
+  --contact-muted: #9aa4b2;
+
+  --bs-body-bg: var(--body-bg);
+}
+
+[data-bs-theme="dark"] .table-light {
+  --bs-table-bg: var(--bs-tertiary-bg);
+  --bs-table-color: var(--bs-body-color);
+  --bs-table-border-color: var(--bs-border-color);
+}
+
+[data-bs-theme="dark"] .product-card-img {
+  background-color: #ffffff;
+}
+
+.theme-toggle {
+  line-height: 1;
 }
 
 html,
@@ -43,7 +95,7 @@ body {
 
 /* 3. NAVBAR */
 .navbar {
-  border-bottom: 1px solid #eeeeee;
+  border-bottom: 1px solid var(--my-border);
   padding-top: 1rem;
   padding-bottom: 1rem;
   background-color: var(--my-neutral) !important;
@@ -100,7 +152,7 @@ body {
 
 /* 4. FOOTER */
 footer {
-  border-top: 1px solid #eeeeee;
+  border-top: 1px solid var(--my-border);
   background-color: var(--my-neutral) !important;
   color: var(--my-secondary);
   flex-shrink: 0;
@@ -133,12 +185,12 @@ footer a:hover {
   background-color: var(--my-neutral) !important;
   color: var(--my-tertiary);
   font-size: 0.8rem;
-  border-top: 1px solid #eeeeee;
+  border-top: 1px solid var(--my-border);
 }
 
 .contact-card {
-  background-color: #ffffff;
-  border: 1px solid #e2e8f0;
+  background-color: var(--contact-card-bg);
+  border: 1px solid var(--contact-card-border);
   border-radius: 12px;
   padding: 2.5rem;
   box-shadow:
@@ -151,30 +203,30 @@ footer a:hover {
   font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
-  color: #4a5568;
+  color: var(--contact-label);
   letter-spacing: 0.05em;
   margin-bottom: 0.5rem;
 }
 
 .contact-input {
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--contact-input-border);
   border-radius: 4px;
   padding: 0.75rem 1rem;
   font-size: 0.95rem;
-  color: #1a202c;
-  background-color: #f8fafc;
+  color: var(--contact-input-color);
+  background-color: var(--contact-input-bg);
   transition: all 0.2s ease-in-out;
 }
 
 .contact-input:focus {
-  background-color: #ffffff;
-  border-color: #1a202c;
+  background-color: var(--contact-input-bg-focus);
+  border-color: var(--contact-input-color);
   box-shadow: none;
   outline: none;
 }
 
 .btn-contact-submit {
-  background-color: #111418;
+  background-color: var(--contact-submit-bg);
   color: #ffffff;
   font-weight: 700;
   font-size: 0.85rem;
@@ -187,13 +239,13 @@ footer a:hover {
 }
 
 .btn-contact-submit:hover {
-  background-color: #2d3748;
+  background-color: var(--contact-submit-bg-hover);
   color: #ffffff;
 }
 
 .contact-footer-text {
   font-size: 0.8rem;
-  color: #718096;
+  color: var(--contact-muted);
 }
 
 .carousel-inner {
@@ -219,7 +271,50 @@ footer a:hover {
     }
 }
 
+.order-status {
+  border-left-width: 4px;
+}
+.order-status-pending { border-left-color: var(--bs-warning); }
+.order-status-shipped { border-left-color: var(--bs-info); }
+.order-status-delivered { border-left-color: var(--bs-success); }
+.order-status-cancelled { border-left-color: var(--bs-secondary); }
+
+.order-cancelled td {
+  color: var(--bs-secondary-color);
+}
+.order-cancelled td:nth-child(-n + 5) {
+  text-decoration: line-through;
+}
+
+.inventory-preview {
+  height: 128px;
+  background-color: var(--bs-tertiary-bg);
+}
+
+.inventory-preview img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  padding: 6px;
+}
+
+.min-vh-75 {
+  min-height: 75vh;
+}
+
+.error-background {
+  display: block;
+  font-size: clamp(6rem, 22vw, 11rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -4px;
+  color: rgba(0, 87, 255, 0.08);
+  margin-bottom: -3.5rem;
+  user-select: none;
+}
+
 .error-title {
+  position: relative;
   font-size: 3rem;
   font-weight: 700;
   letter-spacing: 2px;

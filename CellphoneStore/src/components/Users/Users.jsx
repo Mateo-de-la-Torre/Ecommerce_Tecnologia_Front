@@ -5,58 +5,38 @@ import Button from "react-bootstrap/Button";
 import Badge from "react-bootstrap/Badge";
 import { AuthenticationContext } from "../Services/Auth/auth.context";
 import { errorToast, successToast } from "../Notification/Notification";
+import { usersApi } from "../Services/api";
+import ConfirmModal from "../ConfirmModal/ConfirmModal";
 
 const ROLES = ["user", "admin", "super-admin"];
-const API_URL = "http://localhost:3000/user";
 
 const Users = () => {
   const { token, user: currentUser } = useContext(AuthenticationContext);
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [savingId, setSavingId] = useState(null);
+  const [pendingRoleChange, setPendingRoleChange] = useState(null);
+  const [userToToggle, setUserToToggle] = useState(null);
 
   const isSuperAdmin = currentUser?.role === "super-admin";
 
   useEffect(() => {
-    fetch(API_URL, { headers: { Authorization: `Bearer ${token}` } })
-      .then(async (res) => {
-        if (!res.ok) throw new Error("No se pudieron cargar los usuarios.");
-        return res.json();
-      })
+    usersApi
+      .getAll()
       .then((data) => setUsers(data))
       .catch((err) => errorToast(err.message))
       .finally(() => setLoading(false));
   }, [token]);
 
-  const handleRoleChange = (id, role) => {
-    setUsers((current) =>
-      current.map((u) => (u.id === id ? { ...u, role } : u)),
-    );
-  };
-
   const saveUser = async (userToSave, successMessage) => {
     setSavingId(userToSave.id);
 
     try {
-      const res = await fetch(`${API_URL}/${userToSave.id}`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          email: userToSave.email,
-          role: userToSave.role,
-          active: userToSave.active,
-        }),
+      const updated = await usersApi.update(userToSave.id, {
+        email: userToSave.email,
+        role: userToSave.role,
+        active: userToSave.active,
       });
-
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error(data.message || "No se pudo actualizar el usuario.");
-      }
-
-      const updated = await res.json();
       setUsers((current) =>
         current.map((u) => (u.id === updated.id ? { ...u, ...updated } : u)),
       );
@@ -68,10 +48,22 @@ const Users = () => {
     }
   };
 
-  const toggleActive = (userToToggle) => {
-    const nextActive = !userToToggle.active;
+  const handleRoleChange = (user, role) => {
+    if (role !== user.role) setPendingRoleChange({ user, role });
+  };
+
+  const confirmRoleChange = () => {
+    const { user, role } = pendingRoleChange;
+    setPendingRoleChange(null);
+    saveUser({ ...user, role }, "Rol actualizado correctamente.");
+  };
+
+  const confirmToggleActive = () => {
+    const user = userToToggle;
+    const nextActive = !user.active;
+    setUserToToggle(null);
     saveUser(
-      { ...userToToggle, active: nextActive },
+      { ...user, active: nextActive },
       nextActive ? "Usuario activado." : "Usuario desactivado.",
     );
   };
@@ -101,6 +93,10 @@ const Users = () => {
           <tbody>
             {users.map((user) => {
               const isSelf = user.id === currentUser?.id;
+              const selectedRole =
+                pendingRoleChange?.user.id === user.id
+                  ? pendingRoleChange.role
+                  : user.role;
               return (
                 <tr key={user.id}>
                   <td>{user.id}</td>
@@ -108,12 +104,11 @@ const Users = () => {
                   <td>
                     {isSuperAdmin ? (
                       <Form.Select
-                        value={user.role}
+                        value={selectedRole}
                         disabled={isSelf || savingId === user.id}
-                        onChange={(e) =>
-                          handleRoleChange(user.id, e.target.value)
-                        }
+                        onChange={(e) => handleRoleChange(user, e.target.value)}
                         style={{ maxWidth: "180px" }}
+                        aria-label={`Rol de ${user.email}`}
                       >
                         {ROLES.map((role) => (
                           <option key={role} value={role}>
@@ -131,22 +126,18 @@ const Users = () => {
                     </Badge>
                   </td>
                   {isSuperAdmin && (
-                    <td className="d-flex gap-2">
-                      <Button
-                        size="sm"
-                        variant="primary"
-                        disabled={isSelf || savingId === user.id}
-                        onClick={() => saveUser(user, "Rol actualizado correctamente.")}
-                      >
-                        {savingId === user.id ? "Guardando..." : "Guardar rol"}
-                      </Button>
+                    <td>
                       <Button
                         size="sm"
                         variant={user.active ? "outline-danger" : "outline-success"}
                         disabled={isSelf || savingId === user.id}
-                        onClick={() => toggleActive(user)}
+                        onClick={() => setUserToToggle(user)}
                       >
-                        {user.active ? "Desactivar" : "Activar"}
+                        {savingId === user.id
+                          ? "Guardando..."
+                          : user.active
+                            ? "Desactivar"
+                            : "Activar"}
                       </Button>
                     </td>
                   )}
@@ -156,6 +147,48 @@ const Users = () => {
           </tbody>
         </Table>
       )}
+
+      <ConfirmModal
+        show={!!pendingRoleChange}
+        title="Confirmar cambio de rol"
+        onConfirm={confirmRoleChange}
+        onCancel={() => setPendingRoleChange(null)}
+      >
+        <p className={pendingRoleChange?.role === "super-admin" ? "" : "mb-0"}>
+          ¿Estás seguro que querés cambiar el rol del usuario{" "}
+          <strong>{pendingRoleChange?.user.email}</strong> a{" "}
+          <strong>{pendingRoleChange?.role}</strong>?
+        </p>
+        {pendingRoleChange?.role === "super-admin" && (
+          <div className="alert alert-warning mb-0" role="alert">
+            Un super-admin tiene control total: puede cambiar roles y
+            desactivar a cualquier usuario, incluido a vos.
+          </div>
+        )}
+      </ConfirmModal>
+
+      <ConfirmModal
+        show={!!userToToggle}
+        title={userToToggle?.active ? "Desactivar usuario" : "Activar usuario"}
+        confirmLabel={userToToggle?.active ? "Desactivar" : "Activar"}
+        confirmVariant={userToToggle?.active ? "danger" : "success"}
+        onConfirm={confirmToggleActive}
+        onCancel={() => setUserToToggle(null)}
+      >
+        {userToToggle?.active ? (
+          <>
+            ¿Estás seguro que querés desactivar a{" "}
+            <strong>{userToToggle?.email}</strong>? No va a poder iniciar
+            sesión hasta que lo vuelvas a activar.
+          </>
+        ) : (
+          <>
+            ¿Estás seguro que querés activar a{" "}
+            <strong>{userToToggle?.email}</strong>? Va a poder volver a iniciar
+            sesión.
+          </>
+        )}
+      </ConfirmModal>
     </div>
   );
 };

@@ -1,13 +1,15 @@
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import { useState, useRef } from "react";
 import { Card, Form, Button } from "react-bootstrap";
 import "bootstrap/dist/css/bootstrap.min.css";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 
 import { errorToast, successToast } from "../Notification/Notification";
+import { authApi } from "../Services/api";
 
 const Register = () => {
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -52,25 +54,10 @@ const Register = () => {
     }
 
     try {
-      const response = await fetch("http://localhost:3000/register", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          email,
-          password,
-        }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Error al registrar usuario");
-      }
+      await authApi.register(email, password);
 
       successToast("Usted se ha registrado");
-      navigate("/login");
+      navigate("/login", { state: location.state });
       
     } catch (error) {
       console.error(error);
@@ -89,7 +76,7 @@ const Register = () => {
           width: "100%",
           maxWidth: "600px",
           borderRadius: "20px",
-          backgroundColor: "#f8f9fb",
+          backgroundColor: "var(--auth-card-bg)",
         }}
       >
         <Card.Body className="p-5">
@@ -97,7 +84,7 @@ const Register = () => {
             <h2
               className="fw-bold"
               style={{
-                color: "#111418",
+                color: "var(--bs-emphasis-color)",
                 fontSize: "2.2rem",
               }}
             >
@@ -175,7 +162,7 @@ const Register = () => {
                     top: "50%",
                     transform: "translateY(-50%)",
                     cursor: "pointer",
-                    color: "#6c757d",
+                    color: "var(--bs-secondary-color)",
                     fontSize: "1.1rem",
                     zIndex: 10,
                   }}
@@ -197,7 +184,7 @@ const Register = () => {
               className="w-100 mb-3"
               style={{
                 height: "60px",
-                background: "linear-gradient(90deg,#030712,#0f172a,#030712)",
+                background: "var(--auth-button-bg)",
                 border: "none",
                 borderRadius: "8px",
                 fontWeight: "700",
@@ -218,7 +205,7 @@ const Register = () => {
               variant="outline-secondary"
               className="w-100"
               type="button"
-              onClick={() => navigate("/login")}
+              onClick={() => navigate("/login", { state: location.state })}
               style={{
                 height: "55px",
                 borderRadius: "8px",
