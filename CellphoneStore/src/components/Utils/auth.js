@@ -18,5 +18,19 @@ export const decodeToken = (token) => {
 
 export const canPurchase = (user) => !user || user.role === "user";
 
+export const getUserDisplay = (user) => {
+  const source = user?.name || user?.email?.split("@")[0] || "";
+  const parts = source.split(/[\s._-]+/).filter(Boolean);
+  const first = parts[0] ?? "";
+
+  return {
+    name: first.charAt(0).toUpperCase() + first.slice(1),
+    initials: (parts.length > 1
+      ? parts[0][0] + parts[1][0]
+      : first.slice(0, 2)
+    ).toUpperCase(),
+  };
+};
+
 
  

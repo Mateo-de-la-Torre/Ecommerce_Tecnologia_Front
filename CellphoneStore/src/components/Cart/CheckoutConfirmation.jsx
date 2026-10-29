@@ -108,9 +108,14 @@ const CheckoutConfirmation = ({
           </p>
         </div>
 
-        <Button variant="primary" onClick={() => navigate("/home")}>
-          Volver al inicio
-        </Button>
+        <div className="d-flex flex-wrap gap-2">
+          <Button variant="primary" onClick={() => navigate("/my-orders")}>
+            Ver mis pedidos
+          </Button>
+          <Button variant="outline-secondary" onClick={() => navigate("/home")}>
+            Volver al inicio
+          </Button>
+        </div>
       </div>
     );
   }

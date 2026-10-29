@@ -1,6 +1,7 @@
 import { Router } from "express";
 import {
   getOrders,
+  getMyOrders,
   createOrder,
   updateOrder,
   deleteOrder,
@@ -15,6 +16,7 @@ router.get(
   authorizeRoles("admin", "super-admin"),
   getOrders,
 );
+router.get("/order/me", verifyToken, getMyOrders);
 router.post("/order", verifyToken, createOrder);
 router.put(
   "/order/:id",

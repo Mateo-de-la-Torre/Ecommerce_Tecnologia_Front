@@ -22,6 +22,19 @@ export const getOrders = async (req, res) => {
   }
 };
 
+export const getMyOrders = async (req, res) => {
+  try {
+    const orders = await Order.findAll({
+      where: { userId: req.user.id },
+      include: [{ model: Product }],
+      order: [["createdAt", "DESC"]],
+    });
+    res.json(orders);
+  } catch (error) {
+    res.status(500).json({ message: "Error al obtener tus pedidos" });
+  }
+};
+
 export const createOrder = async (req, res) => {
   try {
     const { items } = req.body;

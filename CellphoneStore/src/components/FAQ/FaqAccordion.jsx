@@ -1,4 +1,5 @@
 import Accordion from "react-bootstrap/Accordion";
+import { Link } from "react-router";
 
 const FaqAccordion = () => {
   return (
@@ -38,7 +39,9 @@ const FaqAccordion = () => {
             ¿Cómo hago el seguimiento de mi pedido?
           </Accordion.Header>
           <Accordion.Body>
-            Una vez realizada la compra, verás tu número de seguimiento.
+            Cuando confirmás la compra recibís un número de pedido. Podés ver
+            el estado de tus pedidos en cualquier momento desde{" "}
+            <Link to="/my-orders">Mis pedidos</Link>.
           </Accordion.Body>
         </Accordion.Item>
       </Accordion>

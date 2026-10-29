@@ -1,4 +1,4 @@
-import { Navbar, Container, Nav } from "react-bootstrap";
+import { Navbar, Container, Nav, NavDropdown } from "react-bootstrap";
 import { FaRegUser } from "react-icons/fa";
 import { BiSun, BiMoon } from "react-icons/bi";
 import { MdOutlineShoppingCart } from "react-icons/md";
@@ -6,7 +6,7 @@ import { useContext, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router";
 import { AuthenticationContext } from "../Services/Auth/auth.context";
 import { CartContext } from "../Cart/CartContext";
-import { canPurchase } from "../Utils/auth";
+import { canPurchase, getUserDisplay } from "../Utils/auth";
 import { useTheme } from "../Services/theme";
 import ConfirmModal from "../ConfirmModal/ConfirmModal";
 
@@ -19,6 +19,7 @@ const Header = () => {
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const userDisplay = getUserDisplay(user);
 
   const handleLogout = () => {
     setShowLogoutConfirm(false);
@@ -59,21 +60,40 @@ const Header = () => {
           </Nav>
 
           {isAuthenticated ? (
-            <Nav className="align-items-center">
-              <span
-                className="text-muted small me-2"
-                style={{ fontSize: "0.85rem" }}
+            <Nav className="align-items-center" activeKey={pathname}>
+              <NavDropdown
+                id="user-menu"
+                align="end"
+                className="user-menu"
+                title={
+                  <span className="d-inline-flex align-items-center gap-2">
+                    <span className="user-avatar" aria-hidden="true">
+                      {userDisplay.initials}
+                    </span>
+                    {userDisplay.name}
+                  </span>
+                }
               >
-                <FaRegUser size={14} className="me-1" />
-                {user.email}
-              </span>
-              <Nav.Link
-                eventKey="logout"
-                onClick={() => setShowLogoutConfirm(true)}
-                className="text-body p-0"
-              >
-                Salir
-              </Nav.Link>
+                <NavDropdown.ItemText className="small text-secondary">
+                  {user.email}
+                </NavDropdown.ItemText>
+                {canPurchase(user) && (
+                  <NavDropdown.Item
+                    as={NavLink}
+                    to="/my-orders"
+                    eventKey="/my-orders"
+                  >
+                    Mis pedidos
+                  </NavDropdown.Item>
+                )}
+                <NavDropdown.Divider />
+                <NavDropdown.Item
+                  eventKey="logout"
+                  onClick={() => setShowLogoutConfirm(true)}
+                >
+                  Salir
+                </NavDropdown.Item>
+              </NavDropdown>
             </Nav>
           ) : (
             <Nav.Link

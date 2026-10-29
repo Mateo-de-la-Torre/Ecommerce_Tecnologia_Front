@@ -101,6 +101,7 @@ const normalizeOrder = (order) => ({
 
 export const ordersApi = {
   getAll: async () => (await apiFetch("/order")).map(normalizeOrder),
+  getMine: async () => (await apiFetch("/order/me")).map(normalizeOrder),
   create: (items) => apiFetch("/order", { method: "POST", body: { items } }),
   remove: (id) => apiFetch(`/order/${id}`, { method: "DELETE" }),
   updateStatus: (id, status) =>

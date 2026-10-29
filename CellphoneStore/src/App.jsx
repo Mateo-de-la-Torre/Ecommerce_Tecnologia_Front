@@ -12,6 +12,7 @@ import Login from "./components/Auth/Login";
 import Register from "./components/Auth/Register";
 import Inventory from "./components/Products/Inventory";
 import Orders from "./components/Orders/Orders";
+import MyOrders from "./components/MyOrders/MyOrders";
 import Users from "./components/Users/Users";
 import { AuthenticationContextProvider } from "./components/Services/Auth/AuthContextProvider";
 import { CartProvider } from "./components/Cart/ProviderCart";
@@ -120,6 +121,14 @@ function App() {
                   element={
                     <ProtectedRoute allowedRoles={["admin", "super-admin"]}>
                       <Orders />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/my-orders"
+                  element={
+                    <ProtectedRoute allowedRoles={["user"]}>
+                      <MyOrders />
                     </ProtectedRoute>
                   }
                 />

@@ -9,18 +9,7 @@ import { errorToast, successToast } from "../Notification/Notification";
 import { ordersApi } from "../Services/api";
 import ConfirmModal from "../ConfirmModal/ConfirmModal";
 import { formatPrice } from "../Utils/format";
-
-const formatDate = (value) =>
-  value ? new Date(value).toLocaleString([], { dateStyle: "short", timeStyle: "short" }) : "—";
-
-const STATUSES = [
-  { value: "pending", label: "Pendiente", bg: "warning" },
-  { value: "shipped", label: "Enviada", bg: "info" },
-  { value: "delivered", label: "Entregada", bg: "success" },
-  { value: "cancelled", label: "Cancelada", bg: "secondary" },
-];
-const getStatus = (value) =>
-  STATUSES.find((s) => s.value === value) ?? STATUSES[0];
+import { STATUSES, getStatus, formatDate } from "../Utils/orders";
 
 const SORTS = {
   newest: (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
