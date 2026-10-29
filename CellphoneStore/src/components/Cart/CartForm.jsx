@@ -2,6 +2,7 @@ import Button from "react-bootstrap/Button";
 import Table from "react-bootstrap/Table";
 import { useCart } from "./UseCart";
 import { useNavigate } from "react-router";
+import { formatPrice } from "../Utils/format";
 
 const CartForm = () => {
   const navigate = useNavigate();
@@ -53,7 +54,7 @@ const CartForm = () => {
               {cartItems.map((item) => (
                 <tr key={item.id}>
                   <td>{item.name}</td>
-                  <td>${item.price.toLocaleString()}</td>
+                  <td>{formatPrice(item.price)}</td>
                   <td>
                     <div className="d-flex gap-2 align-items-center">
                       <Button
@@ -83,7 +84,7 @@ const CartForm = () => {
                       </Button>
                     </div>
                   </td>
-                  <td>${(item.price * item.quantity).toLocaleString()}</td>
+                  <td>{formatPrice(item.price * item.quantity)}</td>
                   <td>
                     <Button
                       variant="outline-danger"
@@ -105,12 +106,12 @@ const CartForm = () => {
 
             <div className="text-end">
               <p className="mb-1">Artículos totales: {itemCount}</p>
-              <h4>Total: ${totalPrice.toLocaleString()}</h4>
+              <h4>Total: {formatPrice(totalPrice)}</h4>
             </div>
 
             <Button
               variant="primary"
-              onClick={() => navigate("/Cart/checkout")}
+              onClick={() => navigate("/cart/checkout")}
             >
               Finalizar compra
             </Button>

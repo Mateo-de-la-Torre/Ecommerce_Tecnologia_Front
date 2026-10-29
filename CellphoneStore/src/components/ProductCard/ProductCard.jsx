@@ -4,6 +4,7 @@ import { AuthenticationContext } from "../Services/Auth/auth.context";
 import { canPurchase } from "../Utils/auth";
 import Button from "react-bootstrap/Button";
 import Card from "react-bootstrap/Card";
+import { formatPrice } from "../Utils/format";
 
 
 function ProductCard({ product }) {
@@ -33,7 +34,7 @@ function ProductCard({ product }) {
           {product.description}
         </Card.Text>
 
-        <h4 className="mt-auto">${product.price.toLocaleString()}</h4>
+        <h4 className="mt-auto">{formatPrice(product.price)}</h4>
 
         {isCustomer ? (
           <Button

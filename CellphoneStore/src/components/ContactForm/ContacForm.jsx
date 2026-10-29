@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { successToast, errorToast } from "../Notification/Notification";
 import emailjs from "@emailjs/browser";
 
@@ -9,6 +9,8 @@ const ContacForm = () => {
     asunto: "",
     message: "",
   });
+  const [sending, setSending] = useState(false);
+  const sendingRef = useRef(false);
 
   const handleChange = (e) => {
     setForm({
@@ -19,6 +21,7 @@ const ContacForm = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (sendingRef.current) return;
 
     // Validaciones
     if (form.name.trim().length < 3) {
@@ -41,6 +44,9 @@ const ContacForm = () => {
       return;
     }
 
+    sendingRef.current = true;
+    setSending(true);
+
     // Envío a EmailJS
     emailjs
       .sendForm(
@@ -56,6 +62,10 @@ const ContacForm = () => {
       .catch((error) => {
         errorToast("Error al enviar el mail");
         console.error("EmailJS Error:", error);
+      })
+      .finally(() => {
+        sendingRef.current = false;
+        setSending(false);
       });
   };
 
@@ -135,8 +145,12 @@ const ContacForm = () => {
           ></textarea>
         </div>
 
-        <button type="submit" className="btn-contact-submit w-100 d-flex align-items-center justify-content-center gap-2 mb-4">
-          Enviar Consulta <span>&rarr;</span>
+        <button
+          type="submit"
+          className="btn-contact-submit w-100 d-flex align-items-center justify-content-center gap-2 mb-4"
+          disabled={sending}
+        >
+          {sending ? "Enviando..." : <>Enviar Consulta <span>&rarr;</span></>}
         </button>
 
         <div className="contact-footer-text d-flex align-items-center gap-2">

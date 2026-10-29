@@ -1,5 +1,6 @@
 import React from "react";
 import { Container, Row, Col } from "react-bootstrap";
+import { Link } from "react-router";
 
 const Footer = () => {
   return (
@@ -18,14 +19,14 @@ const Footer = () => {
             <h5 className="text-uppercase mb-2">Ayuda</h5>
             <ul className="list-unstyled mb-0">
               <li>
-                <a href="/contact-Us" className="text-decoration-none">
+                <Link to="/contact" className="text-decoration-none">
                   Contacto
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="/faq" className="text-decoration-none">
+                <Link to="/faq" className="text-decoration-none">
                   Preguntas Frecuentes
-                </a>
+                </Link>
               </li>
             </ul>
           </Col>
@@ -44,7 +45,7 @@ const Footer = () => {
               </li>
               <li>
                 <a
-                  href="https://www.facebook.com//"
+                  href="https://www.facebook.com/"
                   target="_blank"
                   className="text-decoration-none"
                 >
@@ -66,7 +67,7 @@ const Footer = () => {
       </Container>
 
       <div className="text-center p-3 mt-0 footer-copyright">
-        © 2026 CellphoneStore — Diseñado con precisión.
+        © 2026 TechPrecise — Diseñado con precisión.
       </div>
     </footer>
   );

@@ -6,6 +6,7 @@ import { errorToast } from "../Notification/Notification";
 import { AuthenticationContext } from "../Services/Auth/auth.context";
 import { useCart } from "./UseCart";
 import { ordersApi } from "../Services/api";
+import { formatPrice } from "../Utils/format";
 
 const CheckoutConfirmation = ({ onPurchase }) => {
   const { cartItems, totalPrice, itemCount, clearCart } = useCart();
@@ -77,7 +78,7 @@ const CheckoutConfirmation = ({ onPurchase }) => {
         <div className="mb-4">
           <p className="mb-1">Artículos comprados: {confirmation.itemCount}</p>
           <p className="mb-1">
-            Total pagado: ${confirmation.totalPrice.toLocaleString()}
+            Total pagado: {formatPrice(confirmation.totalPrice)}
           </p>
         </div>
 
@@ -111,9 +112,9 @@ const CheckoutConfirmation = ({ onPurchase }) => {
               {cartItems.map((item) => (
                 <tr key={item.id}>
                   <td>{item.name}</td>
-                  <td>${item.price.toLocaleString()}</td>
+                  <td>{formatPrice(item.price)}</td>
                   <td>{item.quantity}</td>
-                  <td>${(item.price * item.quantity).toLocaleString()}</td>
+                  <td>{formatPrice(item.price * item.quantity)}</td>
                 </tr>
               ))}
             </tbody>
@@ -123,7 +124,7 @@ const CheckoutConfirmation = ({ onPurchase }) => {
             <div className="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
               <div className="text-end">
                 <p className="mb-1">Artículos totales: {itemCount}</p>
-                <h4>Total: ${totalPrice.toLocaleString()}</h4>
+                <h4>Total: {formatPrice(totalPrice)}</h4>
               </div>
 
               <Button

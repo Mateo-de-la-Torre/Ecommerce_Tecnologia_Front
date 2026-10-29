@@ -3,7 +3,7 @@ import { FaRegUser } from "react-icons/fa";
 import { BiSun, BiMoon } from "react-icons/bi";
 import { MdOutlineShoppingCart } from "react-icons/md";
 import { useContext, useState } from "react";
-import { useNavigate } from "react-router";
+import { Link, NavLink, useLocation, useNavigate } from "react-router";
 import { AuthenticationContext } from "../Services/Auth/auth.context";
 import { CartContext } from "../Cart/CartContext";
 import { canPurchase } from "../Utils/auth";
@@ -18,6 +18,7 @@ const Header = () => {
   const { theme, toggleTheme } = useTheme();
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const navigate = useNavigate();
+  const { pathname } = useLocation();
 
   const handleLogout = () => {
     setShowLogoutConfirm(false);
@@ -26,34 +27,34 @@ const Header = () => {
   };
 
   return (
-    <Navbar expand="lg" className="sticky-top">
+    <Navbar expand="lg" className="sticky-top" collapseOnSelect>
       <Container>
-        <Navbar.Brand href="/" className="text-primary">
+        <Navbar.Brand as={Link} to="/home" className="text-primary">
           TECHPRECISE
         </Navbar.Brand>
 
         <Navbar.Toggle aria-controls="navbar-menu" className="border-0" />
 
         <Navbar.Collapse id="navbar-menu">
-          <Nav className="mx-auto">
+          <Nav className="main-nav mx-auto" activeKey={pathname}>
             {" "}
             {/* mx-auto para centrar los links */}
-            <Nav.Link href="/home">Inicio</Nav.Link>
-            <Nav.Link href="/products">Productos</Nav.Link>
+            <Nav.Link as={NavLink} to="/home" eventKey="/home">Inicio</Nav.Link>
+            <Nav.Link as={NavLink} to="/products" eventKey="/products">Productos</Nav.Link>
             {isAuthenticated && user?.role !== "user" && (
-              <Nav.Link href="/orders">Ordenes</Nav.Link>
+              <Nav.Link as={NavLink} to="/orders" eventKey="/orders">Órdenes</Nav.Link>
             )}
             {isAuthenticated && user?.role !== "user" && (
-              <Nav.Link href="/users">Usuarios</Nav.Link>
+              <Nav.Link as={NavLink} to="/users" eventKey="/users">Usuarios</Nav.Link>
             )}
             {isAuthenticated && user?.role !== "user" && (
-              <Nav.Link href="/inventory">Inventario</Nav.Link>
+              <Nav.Link as={NavLink} to="/inventory" eventKey="/inventory">Inventario</Nav.Link>
             )}
             {canPurchase(user) && (
-              <Nav.Link href="/contact-Us">Contacto</Nav.Link>
+              <Nav.Link as={NavLink} to="/contact" eventKey="/contact">Contacto</Nav.Link>
             )}
             {canPurchase(user) && (
-              <Nav.Link href="/faq">Preguntas Frecuentes</Nav.Link>
+              <Nav.Link as={NavLink} to="/faq" eventKey="/faq">Preguntas Frecuentes</Nav.Link>
             )}
           </Nav>
 
@@ -67,6 +68,7 @@ const Header = () => {
                 {user.email}
               </span>
               <Nav.Link
+                eventKey="logout"
                 onClick={() => setShowLogoutConfirm(true)}
                 className="text-body p-0"
               >
@@ -75,7 +77,10 @@ const Header = () => {
             </Nav>
           ) : (
             <Nav.Link
-              href="/login"
+              as={NavLink}
+              to="/login"
+              eventKey="/login"
+              aria-label="Iniciar sesión"
               className="text-body d-flex align-items-center gap-1 p-0"
             >
               <FaRegUser size={24} className="text-secondary" />
@@ -83,8 +88,14 @@ const Header = () => {
           )}
 
           {canPurchase(user) && (
-          <Nav className="ms-lg-3 mt-2 mt-lg-0">
-            <Nav.Link href="/cart" className="text-body p-0 position-relative">
+          <Nav className="ms-lg-3 mt-2 mt-lg-0" activeKey={pathname}>
+            <Nav.Link
+              as={NavLink}
+              to="/cart"
+              eventKey="/cart"
+              aria-label="Carrito"
+              className="text-body p-0 position-relative"
+            >
               <MdOutlineShoppingCart size={24} />
               {itemCount > 0 ? (
                 <span

@@ -8,8 +8,8 @@ import { AuthenticationContext } from "../Services/Auth/auth.context";
 import { errorToast, successToast } from "../Notification/Notification";
 import { ordersApi } from "../Services/api";
 import ConfirmModal from "../ConfirmModal/ConfirmModal";
+import { formatPrice } from "../Utils/format";
 
-const formatMoney = (value) => `$${Number(value).toLocaleString()}`;
 const formatDate = (value) =>
   value ? new Date(value).toLocaleString([], { dateStyle: "short", timeStyle: "short" }) : "—";
 
@@ -158,7 +158,7 @@ const Orders = () => {
           </div>
           <p className="text-secondary small mb-2">
             {visibleOrders.length} de {orders.length} órdenes · Total vendido
-            (sin canceladas): <strong>{formatMoney(totalSold)}</strong>
+            (sin canceladas): <strong>{formatPrice(totalSold)}</strong>
           </p>
 
           <Table responsive bordered hover className="align-middle">
@@ -201,7 +201,7 @@ const Orders = () => {
                       )}
                     </div>
                   </td>
-                  <td>{formatMoney(order.total)}</td>
+                  <td>{formatPrice(order.total)}</td>
                   <td>{formatDate(order.createdAt)}</td>
                   <td>
                     <Form.Select
@@ -295,7 +295,7 @@ const Orders = () => {
                 <tr key={product.id}>
                   <td>{product.name}</td>
                   <td className="text-end">{product.quantity}</td>
-                  <td className="text-end">{formatMoney(product.price)}</td>
+                  <td className="text-end">{formatPrice(product.price)}</td>
                 </tr>
               ))}
             </tbody>
@@ -304,7 +304,7 @@ const Orders = () => {
                 <th colSpan={2} className="text-end">
                   Total cobrado
                 </th>
-                <th className="text-end">{formatMoney(orderDetail?.total ?? 0)}</th>
+                <th className="text-end">{formatPrice(orderDetail?.total ?? 0)}</th>
               </tr>
             </tfoot>
           </Table>

@@ -18,7 +18,7 @@ const FaqAccordion = () => {
           <Accordion.Header>¿Qué métodos de pago aceptan? </Accordion.Header>
           <Accordion.Body>
             Aceptamos efectivo, transferencias bancarias y billeteras
-            virtuales..
+            virtuales.
           </Accordion.Body>
         </Accordion.Item>
         <Accordion.Item eventKey="2">

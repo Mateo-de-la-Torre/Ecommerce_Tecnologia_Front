@@ -1,8 +1,9 @@
 import React from "react";
 import Carousels from "../Carousel/Carousel";
 import ProductCarousel from "../ProductCarousel/ProductCarousel";
+import CatalogStatus from "../CatalogStatus/CatalogStatus";
 
-const Home = ({ productList }) => {
+const Home = ({ productList, status = "ready", onRetry }) => {
   return (
     <>
       <Carousels />
@@ -14,7 +15,13 @@ const Home = ({ productList }) => {
       >
         Productos Destacados
       </h2>
-      <ProductCarousel products={productList} />
+      <CatalogStatus
+        status={status}
+        onRetry={onRetry}
+        isEmpty={productList.length === 0}
+      >
+        <ProductCarousel products={productList} />
+      </CatalogStatus>
     </>
   );
 };

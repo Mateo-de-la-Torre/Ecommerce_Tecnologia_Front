@@ -13,6 +13,7 @@ import {
   filterProducts,
   EMPTY_FILTERS,
 } from "../Utils/products";
+import { formatPrice } from "../Utils/format";
 
 // Estado inicial del formulario (también se usa para limpiarlo tras guardar)
 const initialProductForm = {
@@ -402,7 +403,7 @@ const Inventory = ({ products = [], setProducts }) => {
                 <td>{product.id}</td>
                 <td>{product.name}</td>
                 <td>{getCategoryLabel(product.category)}</td>
-                <td>${Number(product.price).toLocaleString()}</td>
+                <td>{formatPrice(product.price)}</td>
                 <td className={product.stock === 0 ? "text-danger fw-bold" : ""}>
                   {product.stock}
                 </td>

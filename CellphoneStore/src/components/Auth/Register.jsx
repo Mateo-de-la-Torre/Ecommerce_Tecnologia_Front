@@ -15,6 +15,8 @@ const Register = () => {
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState({ email: false, password: false });
   const [showPassword, setShowPassword] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const submittingRef = useRef(false);
 
   const emailRef = useRef(null);
   const passwordRef = useRef(null);
@@ -31,6 +33,7 @@ const Register = () => {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    if (submittingRef.current) return;
 
     if (!email.length || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       setErrors({ email: true, password: false });
@@ -53,6 +56,9 @@ const Register = () => {
       return;
     }
 
+    submittingRef.current = true;
+    setSubmitting(true);
+
     try {
       await authApi.register(email, password);
 
@@ -62,6 +68,8 @@ const Register = () => {
     } catch (error) {
       console.error(error);
       errorToast(error.message);
+      submittingRef.current = false;
+      setSubmitting(false);
     }
   };
 
@@ -182,6 +190,7 @@ const Register = () => {
             <Button
               type="submit"
               className="w-100 mb-3"
+              disabled={submitting}
               style={{
                 height: "60px",
                 background: "var(--auth-button-bg)",
@@ -191,7 +200,7 @@ const Register = () => {
                 letterSpacing: "1px",
               }}
             >
-              REGISTRARSE →
+              {submitting ? "REGISTRANDO..." : "REGISTRARSE →"}
             </Button>
 
             <div

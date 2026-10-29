@@ -26,20 +26,32 @@ import { productsApi } from "./components/Services/api";
 
 function App() {
   const [products, setProducts] = useState([]);
+  const [productsStatus, setProductsStatus] = useState("loading");
 
   const loadProducts = useCallback(() => {
     productsApi
       .getAll()
-      .then((data) => setProducts([...data]))
+      .then((data) => {
+        setProducts([...data]);
+        setProductsStatus("ready");
+      })
       .catch((error) => {
         console.log(error);
+        setProductsStatus("error");
         errorToast("No se pudieron cargar los productos");
       });
   }, []);
 
+  const retryProducts = () => {
+    setProductsStatus("loading");
+    loadProducts();
+  };
+
   useEffect(() => {
     loadProducts();
   }, [loadProducts]);
+
+  const catalogStatus = products.length > 0 ? "ready" : productsStatus;
 
   // La tienda (Home/Products) solo muestra productos activos; el panel de
   // Inventario sigue recibiendo la lista completa para poder reactivarlos.
@@ -56,13 +68,25 @@ function App() {
                 <Route path="/" element={<Navigate to="/home" replace />} />
                 <Route
                   path="/home"
-                  element={<Home productList={activeProducts} />}
+                  element={
+                    <Home
+                      productList={activeProducts}
+                      status={catalogStatus}
+                      onRetry={retryProducts}
+                    />
+                  }
                 />
                 <Route
                   path="/products"
-                  element={<Products productList={activeProducts} />}
+                  element={
+                    <Products
+                      productList={activeProducts}
+                      status={catalogStatus}
+                      onRetry={retryProducts}
+                    />
+                  }
                 />
-                <Route path="/contact-Us" element={<ContactUs />} />
+                <Route path="/contact" element={<ContactUs />} />
                 <Route path="/faq" element={<FaqAccordion />} />
                 <Route
                   path="/login"
@@ -108,7 +132,7 @@ function App() {
                   }
                 />
                 <Route
-                  path="/Cart"
+                  path="/cart"
                   element={
                     <CustomerRoute>
                       <CartForm />
