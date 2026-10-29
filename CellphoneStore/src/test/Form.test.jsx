@@ -1,6 +1,6 @@
 import { render, screen, fireEvent } from "@testing-library/react";
 import { describe, test, expect, vi } from "vitest";
-import ContacForm from "../components/ContactForm/ContacForm";
+import ContactForm from "../components/ContactForm/ContactForm";
 
 vi.mock("../components/Notification/Notification", () => ({
   successToast: vi.fn(),
@@ -15,9 +15,9 @@ vi.mock("@emailjs/browser", () => ({
 
 import { errorToast } from "../components/Notification/Notification";
 
-describe("ContacForm", () => {
+describe("ContactForm", () => {
   test("debe mostrar error si el nombre es muy corto", () => {
-    render(<ContacForm />);
+    render(<ContactForm />);
 
     fireEvent.change(screen.getByPlaceholderText("Tu nombre completo"), {
       target: { value: "Jo" },

@@ -151,6 +151,32 @@ body {
   padding: 10px;
 }
 
+.product-carousel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 1.5rem 1rem;
+}
+
+.product-carousel-track {
+  display: grid;
+  grid-template-columns: repeat(var(--items-per-view), minmax(0, 14rem));
+  gap: 1.5rem;
+  min-width: 0;
+}
+
+.product-carousel-track .product-card {
+  width: 100%;
+}
+
+@media (max-width: 575.98px) {
+  .product-carousel {
+    gap: 0.5rem;
+    padding: 1rem 0.5rem;
+  }
+}
+
 /* 4. FOOTER */
 footer {
   border-top: 1px solid var(--my-border);

@@ -1,7 +1,5 @@
 import Accordion from "react-bootstrap/Accordion";
 
-import React from "react";
-
 const FaqAccordion = () => {
   return (
     <div className="container mt-4">

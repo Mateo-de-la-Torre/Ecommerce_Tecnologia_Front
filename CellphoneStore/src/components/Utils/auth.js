@@ -3,7 +3,8 @@ export const decodeToken = (token) => {
   try {
     const payload = token.split(".")[1];
     const normalized = payload.replace(/-/g, "+").replace(/_/g, "/");
-    const decodedToken = JSON.parse(atob(normalized));
+    const bytes = Uint8Array.from(atob(normalized), (char) => char.charCodeAt(0));
+    const decodedToken = JSON.parse(new TextDecoder().decode(bytes));
 
     const currentTime = Date.now() / 1000;
     if (currentTime >= decodedToken.exp) return null;

@@ -1,4 +1,3 @@
-import React from "react";
 import { Container, Row, Col } from "react-bootstrap";
 import { Link } from "react-router";
 
@@ -38,6 +37,7 @@ const Footer = () => {
                 <a
                   href="https://www.instagram.com/"
                   target="_blank"
+                  rel="noopener noreferrer"
                   className="text-decoration-none"
                 >
                   Instagram
@@ -47,6 +47,7 @@ const Footer = () => {
                 <a
                   href="https://www.facebook.com/"
                   target="_blank"
+                  rel="noopener noreferrer"
                   className="text-decoration-none"
                 >
                   Facebook
@@ -56,6 +57,7 @@ const Footer = () => {
                 <a
                   href="https://www.x.com/"
                   target="_blank"
+                  rel="noopener noreferrer"
                   className="text-decoration-none"
                 >
                   Twitter

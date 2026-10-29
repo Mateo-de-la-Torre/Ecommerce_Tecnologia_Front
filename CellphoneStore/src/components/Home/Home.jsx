@@ -1,4 +1,3 @@
-import React from "react";
 import Carousels from "../Carousel/Carousel";
 import ProductCarousel from "../ProductCarousel/ProductCarousel";
 import CatalogStatus from "../CatalogStatus/CatalogStatus";

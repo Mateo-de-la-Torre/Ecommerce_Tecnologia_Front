@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router";
 import Home from "./components/Home/Home";
-import ContactUs from "./components/Contact-Us/ContactUs";
+import ContactForm from "./components/ContactForm/ContactForm";
 import Layout from "./components/Layout/Layout";
 import FaqAccordion from "./components/FAQ/FaqAccordion";
 import Products from "./components/Products/Products";
@@ -86,7 +86,7 @@ function App() {
                     />
                   }
                 />
-                <Route path="/contact" element={<ContactUs />} />
+                <Route path="/contact" element={<ContactForm />} />
                 <Route path="/faq" element={<FaqAccordion />} />
                 <Route
                   path="/login"

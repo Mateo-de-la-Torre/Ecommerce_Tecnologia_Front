@@ -1,66 +1,80 @@
-import { useState } from "react";
-import Row from "react-bootstrap/Row";
-import Col from "react-bootstrap/Col";
+import { useState, useSyncExternalStore } from "react";
 import Button from "react-bootstrap/Button";
 
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
 
 import ProductCard from "../ProductCard/ProductCard";
 
+const BREAKPOINTS = [
+  { query: "(min-width: 992px)", items: 3 },
+  { query: "(min-width: 576px)", items: 2 },
+];
+
+const getItemsPerView = () => {
+  if (!window.matchMedia) return 3;
+  return (
+    BREAKPOINTS.find(({ query }) => window.matchMedia(query).matches)?.items ?? 1
+  );
+};
+
+const subscribeToResize = (callback) => {
+  if (!window.matchMedia) return () => {};
+  const lists = BREAKPOINTS.map(({ query }) => window.matchMedia(query));
+  lists.forEach((list) => list.addEventListener("change", callback));
+  return () =>
+    lists.forEach((list) => list.removeEventListener("change", callback));
+};
+
 function ProductCarousel({ products }) {
+  const itemsPerView = useSyncExternalStore(subscribeToResize, getItemsPerView);
   const [startIndex, setStartIndex] = useState(0);
 
-  const visibleProducts = products.slice(startIndex, startIndex + 3);
+  const maxStart = Math.max(products.length - itemsPerView, 0);
+  const start = Math.min(startIndex, maxStart);
+  const visibleProducts = products.slice(start, start + itemsPerView);
 
   const handleNext = () => {
-    if (startIndex < products.length - 3) {
-      setStartIndex(startIndex + 1);
+    if (start < maxStart) {
+      setStartIndex(start + 1);
     }
   };
 
   const handlePrev = () => {
-    if (startIndex > 0) {
-      setStartIndex(startIndex - 1);
+    if (start > 0) {
+      setStartIndex(start - 1);
     }
   };
 
   return (
-    <div>
-      <Row className="justify-content-center align-items-center p-4">
-        
-        <Col xs="auto">
-          <Button
-            variant="light"
-            onClick={handlePrev}
-            disabled={startIndex === 0}
-            className="rounded-circle"
-          >
-            <FaChevronLeft />
-          </Button>
-        </Col>
+    <div className="product-carousel">
+      <Button
+        variant="light"
+        onClick={handlePrev}
+        disabled={start === 0}
+        className="rounded-circle flex-shrink-0"
+        aria-label="Productos anteriores"
+      >
+        <FaChevronLeft />
+      </Button>
 
+      <div
+        className="product-carousel-track"
+        style={{ "--items-per-view": itemsPerView }}
+      >
         {visibleProducts.map((product) => (
-          <Col
-            md={3}
-            key={product.id}
-            className="d-flex justify-content-center"
-          >
-            <ProductCard product={product} />
-          </Col>
+          <ProductCard key={product.id} product={product} />
         ))}
+      </div>
 
-        <Col xs="auto">
-          <Button
-            variant="light"
-            onClick={handleNext}
-            disabled={startIndex >= products.length - 3}
-            className="rounded-circle"
-          >
-            <FaChevronRight />
-          </Button>
-        </Col>
-
-      </Row>
+      <Button
+        variant="light"
+        onClick={handleNext}
+        disabled={start >= maxStart}
+        className="rounded-circle flex-shrink-0"
+        aria-label="Productos siguientes"
+      >
+        <FaChevronRight />
+      </Button>
     </div>
   );
 }

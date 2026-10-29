@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { successToast, errorToast } from "../Notification/Notification";
 import emailjs from "@emailjs/browser";
 
-const ContacForm = () => {
+const ContactForm = () => {
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -163,4 +163,4 @@ const ContacForm = () => {
 );
 };
 
-export default ContacForm;
+export default ContactForm;

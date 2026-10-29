@@ -1,7 +1,6 @@
 import { useLocation, useNavigate } from "react-router";
 import { useState, useRef } from "react";
 import { Card, Form, Button } from "react-bootstrap";
-import "bootstrap/dist/css/bootstrap.min.css";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 
 import { errorToast, successToast } from "../Notification/Notification";
@@ -162,9 +161,15 @@ const Register = () => {
                   }}
                 />
 
-                <span
+                <button
+                  type="button"
                   onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+                  aria-pressed={showPassword}
                   style={{
+                    background: "none",
+                    border: "none",
+                    padding: 0,
                     position: "absolute",
                     right: "15px",
                     top: "50%",
@@ -176,7 +181,7 @@ const Register = () => {
                   }}
                 >
                   {showPassword ? <FaEyeSlash /> : <FaEye />}
-                </span>
+                </button>
               </div>
 
               {errors.password && (

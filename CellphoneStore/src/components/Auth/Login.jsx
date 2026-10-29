@@ -151,9 +151,15 @@ const Login = () => {
                   }}
                 />
 
-                <span
+                <button
+                  type="button"
                   onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+                  aria-pressed={showPassword}
                   style={{
+                    background: "none",
+                    border: "none",
+                    padding: 0,
                     position: "absolute",
                     right: "15px",
                     top: "50%",
@@ -164,7 +170,7 @@ const Login = () => {
                   }}
                 >
                   {showPassword ? <FaEyeSlash /> : <FaEye />}
-                </span>
+                </button>
               </div>
 
               {errors.password && (
