@@ -1,15 +1,39 @@
 import { useState, useContext, useRef } from "react";
 import Button from "react-bootstrap/Button";
 import Table from "react-bootstrap/Table";
-import { useNavigate } from "react-router";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
 import { errorToast } from "../Notification/Notification";
 import { AuthenticationContext } from "../Services/Auth/auth.context";
 import { useCart } from "./UseCart";
 import { ordersApi } from "../Services/api";
 import { formatPrice } from "../Utils/format";
+import CatalogStatus from "../CatalogStatus/CatalogStatus";
 
-const CheckoutConfirmation = ({ onPurchase }) => {
-  const { cartItems, totalPrice, itemCount, clearCart } = useCart();
+const CheckoutConfirmation = ({
+  onPurchase,
+  productList = [],
+  status = "ready",
+  onRetry,
+}) => {
+  const cart = useCart();
+  const [searchParams] = useSearchParams();
+  const location = useLocation();
+  const buyNowId = searchParams.get("product");
+  const buyNowProduct = buyNowId
+    ? productList.find((p) => String(p.id) === buyNowId)
+    : null;
+  const canBuyNow =
+    buyNowProduct && (buyNowProduct.stock == null || buyNowProduct.stock > 0);
+
+  const cartItems = buyNowId
+    ? canBuyNow
+      ? [{ ...buyNowProduct, quantity: 1 }]
+      : []
+    : cart.cartItems;
+  const itemCount = buyNowId ? cartItems.length : cart.itemCount;
+  const totalPrice = buyNowId
+    ? cartItems.reduce((sum, item) => sum + Number(item.price) * item.quantity, 0)
+    : cart.totalPrice;
   const { token } = useContext(AuthenticationContext);
   const [confirmation, setConfirmation] = useState(null);
   const [submitting, setSubmitting] = useState(false);
@@ -17,7 +41,9 @@ const CheckoutConfirmation = ({ onPurchase }) => {
   const navigate = useNavigate();
 
   const goToLogin = () =>
-    navigate("/login", { state: { from: "/cart/checkout" } });
+    navigate("/login", {
+      state: { from: location.pathname + location.search },
+    });
 
   //chequea que este logueado si tiene token, si no lo está le muestra una alarta y lo redirige a logearse
   const handleConfirmPurchase = async () => {
@@ -48,7 +74,7 @@ const CheckoutConfirmation = ({ onPurchase }) => {
         itemCount,
         totalPrice: Number(order.total ?? totalPrice),
       });
-      clearCart();
+      if (!buyNowId) cart.clearCart();
       onPurchase?.();
     } catch (error) {
       console.error(error);
@@ -89,14 +115,30 @@ const CheckoutConfirmation = ({ onPurchase }) => {
     );
   }
 
+  if (buyNowId && status !== "ready") {
+    return (
+      <div className="checkout-confirmation">
+        <h1 className="mb-4">Confirmar compra</h1>
+        <CatalogStatus status={status} onRetry={onRetry} />
+      </div>
+    );
+  }
+
   return (
     <div className="checkout-confirmation">
       <h1 className="mb-4">Confirmar compra</h1>
 
       {cartItems.length === 0 ? (
-        <div className="alert alert-secondary" role="status">
-          Tu carrito está vacío. Añade productos antes de confirmar la compra.
-        </div>
+        buyNowId ? (
+          <div className="alert alert-secondary" role="status">
+            Este producto no está disponible para comprar.{" "}
+            <Link to="/products">Ver todos los productos</Link>
+          </div>
+        ) : (
+          <div className="alert alert-secondary" role="status">
+            Tu carrito está vacío. Añade productos antes de confirmar la compra.
+          </div>
+        )
       ) : (
         <>
           <Table responsive bordered hover className="align-middle">

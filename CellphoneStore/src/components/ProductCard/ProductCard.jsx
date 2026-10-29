@@ -4,6 +4,7 @@ import { AuthenticationContext } from "../Services/Auth/auth.context";
 import { canPurchase } from "../Utils/auth";
 import Button from "react-bootstrap/Button";
 import Card from "react-bootstrap/Card";
+import { Link } from "react-router";
 import { formatPrice } from "../Utils/format";
 
 
@@ -24,7 +25,14 @@ function ProductCard({ product }) {
 
       <Card.Body className="d-flex flex-column">
         {/* Forzamos una altura mínima al título para que si ocupa 2 renglones no desfase todo */}
-        <Card.Title style={{ minHeight: "50px" }}>{product.name}</Card.Title>
+        <Card.Title style={{ minHeight: "50px" }}>
+          <Link
+            to={`/products/${product.id}`}
+            className="stretched-link text-decoration-none text-reset"
+          >
+            {product.name}
+          </Link>
+        </Card.Title>
 
         {/* FIJAMOS LA ALTURA DE LA DESCRIPCIÓN:
           - height: "75px" (ajusta este número según tus renglones)
@@ -39,10 +47,11 @@ function ProductCard({ product }) {
         {isCustomer ? (
           <Button
             variant="dark"
+            className="product-card-action"
             disabled={outOfStock}
             onClick={() => addToCart(product)}
           >
-            {outOfStock ? "Sin stock" : "Añadir al Carrito"}
+            {outOfStock ? "Sin stock" : "Agregar al carrito"}
           </Button>
         ) : (
           <p className="text-muted small mb-0">

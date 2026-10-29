@@ -5,6 +5,7 @@ import ContactForm from "./components/ContactForm/ContactForm";
 import Layout from "./components/Layout/Layout";
 import FaqAccordion from "./components/FAQ/FaqAccordion";
 import Products from "./components/Products/Products";
+import ProductDetail from "./components/ProductDetail/ProductDetail";
 import { errorToast } from "./components/Notification/Notification";
 import { ToastContainer } from "react-toastify";
 import Login from "./components/Auth/Login";
@@ -86,6 +87,16 @@ function App() {
                     />
                   }
                 />
+                <Route
+                  path="/products/:id"
+                  element={
+                    <ProductDetail
+                      productList={activeProducts}
+                      status={catalogStatus}
+                      onRetry={retryProducts}
+                    />
+                  }
+                />
                 <Route path="/contact" element={<ContactForm />} />
                 <Route path="/faq" element={<FaqAccordion />} />
                 <Route
@@ -143,7 +154,12 @@ function App() {
                   path="/cart/checkout"
                   element={
                     <CustomerRoute>
-                      <CheckoutConfirmation onPurchase={loadProducts} />
+                      <CheckoutConfirmation
+                        onPurchase={loadProducts}
+                        productList={activeProducts}
+                        status={catalogStatus}
+                        onRetry={retryProducts}
+                      />
                     </CustomerRoute>
                   }
                 />

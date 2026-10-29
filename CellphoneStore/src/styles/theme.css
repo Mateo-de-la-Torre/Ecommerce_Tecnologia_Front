@@ -52,7 +52,8 @@
   --bs-table-border-color: var(--bs-border-color);
 }
 
-[data-bs-theme="dark"] .product-card-img {
+[data-bs-theme="dark"] .product-card-img,
+[data-bs-theme="dark"] .product-detail-img {
   background-color: #ffffff;
 }
 
@@ -149,6 +150,28 @@ body {
   height: 200px;
   object-fit: contain;
   padding: 10px;
+}
+
+.product-card-action {
+  position: relative;
+  z-index: 2;
+}
+
+.btn-add-to-cart {
+  --bs-btn-bg: #ffffff;
+  --bs-btn-disabled-bg: #ffffff;
+}
+
+.product-detail-img {
+  max-height: 400px;
+  object-fit: contain;
+  padding: 1rem;
+  border: 1px solid var(--my-border);
+}
+
+.product-detail-description {
+  white-space: pre-line;
+  line-height: 1.6;
 }
 
 .product-carousel {
