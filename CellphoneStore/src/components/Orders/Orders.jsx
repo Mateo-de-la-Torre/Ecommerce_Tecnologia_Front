@@ -22,8 +22,6 @@ const Orders = () => {
   const { token } = useContext(AuthenticationContext);
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [deletingId, setDeletingId] = useState(null);
-  const [orderToDelete, setOrderToDelete] = useState(null);
   const [orderDetail, setOrderDetail] = useState(null);
   const [showDetail, setShowDetail] = useState(false);
   const [pendingStatusChange, setPendingStatusChange] = useState(null);
@@ -39,23 +37,6 @@ const Orders = () => {
       .catch((err) => errorToast(err.message))
       .finally(() => setLoading(false));
   }, [token]);
-
-  const handleDelete = async () => {
-    const order = orderToDelete;
-    setOrderToDelete(null);
-    setDeletingId(order.id);
-
-    try {
-      await ordersApi.remove(order.id);
-
-      setOrders((current) => current.filter((o) => o.id !== order.id));
-      successToast("Orden eliminada correctamente.");
-    } catch (err) {
-      errorToast(err.message);
-    } finally {
-      setDeletingId(null);
-    }
-  };
 
   const confirmStatusChange = async () => {
     const { order, status } = pendingStatusChange;
@@ -217,26 +198,16 @@ const Orders = () => {
                     </Form.Select>
                   </td>
                   <td>
-                    <div className="d-flex gap-2">
-                      <Button
-                        size="sm"
-                        variant="outline-primary"
-                        onClick={() => {
-                          setOrderDetail(order);
-                          setShowDetail(true);
-                        }}
-                      >
-                        Ver detalle
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline-danger"
-                        disabled={deletingId === order.id}
-                        onClick={() => setOrderToDelete(order)}
-                      >
-                        {deletingId === order.id ? "Eliminando..." : "Eliminar"}
-                      </Button>
-                    </div>
+                    <Button
+                      size="sm"
+                      variant="outline-primary"
+                      onClick={() => {
+                        setOrderDetail(order);
+                        setShowDetail(true);
+                      }}
+                    >
+                      Ver detalle
+                    </Button>
                   </td>
                 </tr>
               ))}
@@ -329,19 +300,6 @@ const Orders = () => {
             Una orden cancelada deja de contar en el total vendido.
           </div>
         )}
-      </ConfirmModal>
-
-      <ConfirmModal
-        show={!!orderToDelete}
-        title="Confirmar eliminación"
-        confirmLabel="Eliminar"
-        confirmVariant="danger"
-        onConfirm={handleDelete}
-        onCancel={() => setOrderToDelete(null)}
-      >
-        ¿Querés eliminar la orden #{orderToDelete?.id} de{" "}
-        {orderToDelete?.user?.email || "un cliente"}? Esta acción no se puede
-        deshacer.
       </ConfirmModal>
     </div>
   );

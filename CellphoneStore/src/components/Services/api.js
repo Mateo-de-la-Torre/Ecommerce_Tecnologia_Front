@@ -135,7 +135,6 @@ export const ordersApi = {
   getAll: getOrders,
   getMine: getOrders,
   create: (items) => apiFetch("/orders", { method: "POST", body: { items } }),
-  remove: (id) => apiFetch(`/orders/${id}`, { method: "DELETE" }),
   updateStatus: (id, status) =>
     apiFetch(`/orders/${id}/status`, { method: "PUT", body: { status } }),
 };
