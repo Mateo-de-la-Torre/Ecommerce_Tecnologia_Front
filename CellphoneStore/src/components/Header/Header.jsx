@@ -51,6 +51,9 @@ const Header = () => {
             {isAuthenticated && user?.role !== "user" && (
               <Nav.Link as={NavLink} to="/inventory" eventKey="/inventory">Inventario</Nav.Link>
             )}
+            {isAuthenticated && user?.role !== "user" && (
+              <Nav.Link as={NavLink} to="/categories" eventKey="/categories">Categorías</Nav.Link>
+            )}
             {canPurchase(user) && (
               <Nav.Link as={NavLink} to="/contact" eventKey="/contact">Contacto</Nav.Link>
             )}

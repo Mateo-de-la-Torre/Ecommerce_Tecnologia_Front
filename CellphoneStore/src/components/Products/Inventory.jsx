@@ -2,9 +2,10 @@ import { useState, useContext, useEffect } from "react";
 import Table from "react-bootstrap/Table";
 import Form from "react-bootstrap/Form";
 import Button from "react-bootstrap/Button";
+import Badge from "react-bootstrap/Badge";
 import { AuthenticationContext } from "../Services/Auth/auth.context";
 import { errorToast, successToast } from "../Notification/Notification";
-import { productsApi } from "../Services/api";
+import { productsApi, categoriesApi } from "../Services/api";
 import ConfirmModal from "../ConfirmModal/ConfirmModal";
 import ProductFilters from "../ProductFilters/ProductFilters";
 import {
@@ -49,7 +50,7 @@ const validateProduct = (form) => {
   return errors;
 };
 
-const Inventory = ({ products = [], setProducts, categories = [] }) => {
+const Inventory = ({ products = [], setProducts, categories = [], setCategories }) => {
   const { token } = useContext(AuthenticationContext); // credencial para los pedidos protegidos
   const [productForm, setProductForm] = useState(initialProductForm); // datos del formulario
   const [formErrors, setFormErrors] = useState({});
@@ -68,6 +69,23 @@ const Inventory = ({ products = [], setProducts, categories = [] }) => {
       })
       .catch((error) => console.error(error));
   }, [setProducts]);
+
+  useEffect(() => {
+    if (!setCategories) return;
+    categoriesApi
+      .getAll()
+      .then((data) => {
+        if (Array.isArray(data)) setCategories(data);
+      })
+      .catch((error) => console.error(error));
+  }, [setCategories]);
+
+  const isCategoryInactive = (categoryId) =>
+    categories.some((category) => category.id === categoryId && category.active === false);
+  const originalCategoryId = products.find((item) => item.id === editingProductId)?.categoryId;
+  const selectableCategories = categories.filter(
+    (category) => category.active !== false || category.id === originalCategoryId,
+  );
 
   // Vuelve el formulario a su estado inicial y sale del modo edición.
   const resetForm = () => {
@@ -271,9 +289,10 @@ const Inventory = ({ products = [], setProducts, categories = [] }) => {
                   isInvalid={!!formErrors.categoryId}
                 >
                   <option value="">Seleccionar categoría</option>
-                  {categories.map((category) => (
+                  {selectableCategories.map((category) => (
                     <option key={category.id} value={category.id}>
                       {category.name}
+                      {category.active === false ? " (inactiva)" : ""}
                     </option>
                   ))}
                 </Form.Select>
@@ -414,7 +433,12 @@ const Inventory = ({ products = [], setProducts, categories = [] }) => {
               >
                 <td>{product.id}</td>
                 <td>{product.name}</td>
-                <td>{getCategoryLabel(categories, product.categoryId)}</td>
+                <td>
+                  {getCategoryLabel(categories, product.categoryId)}
+                  {isCategoryInactive(product.categoryId) && (
+                    <Badge bg="secondary" className="ms-2">Categoría inactiva</Badge>
+                  )}
+                </td>
                 <td>{formatPrice(product.price)}</td>
                 <td className={product.stock === 0 ? "text-danger fw-bold" : ""}>
                   {product.stock}

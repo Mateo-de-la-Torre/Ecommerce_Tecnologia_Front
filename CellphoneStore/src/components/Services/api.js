@@ -89,7 +89,15 @@ export const authApi = {
 };
 
 export const categoriesApi = {
-  getAll: () => apiFetch("/categories", { auth: false }),
+  getAll: () => apiFetch("/categories"),
+  create: (name) => apiFetch("/categories", { method: "POST", body: { name } }),
+  update: (id, name) =>
+    apiFetch(`/categories/${id}`, { method: "PUT", body: { name } }),
+  remove: (id) => apiFetch(`/categories/${id}`, { method: "DELETE" }),
+  setActive: (id, active) =>
+    apiFetch(`/categories/${id}/${active ? "activate" : "desactivate"}`, {
+      method: "PUT",
+    }),
 };
 
 export const productsApi = {

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router";
 import Home from "./components/Home/Home";
 import ContactForm from "./components/ContactForm/ContactForm";
@@ -14,6 +14,7 @@ import Inventory from "./components/Products/Inventory";
 import Orders from "./components/Orders/Orders";
 import MyOrders from "./components/MyOrders/MyOrders";
 import Users from "./components/Users/Users";
+import Categories from "./components/Categories/Categories";
 import { AuthenticationContextProvider } from "./components/Services/Auth/AuthContextProvider";
 import { CartProvider } from "./components/Cart/ProviderCart";
 import CheckoutConfirmation from "./components/Cart/CheckoutConfirmation";
@@ -65,12 +66,24 @@ function App() {
 
   // La tienda (Home/Products) solo muestra productos activos; el panel de
   // Inventario sigue recibiendo la lista completa para poder reactivarlos.
-  const activeProducts = products.filter((product) => product.active);
+  const activeCategories = useMemo(
+    () => categories.filter((category) => category.active !== false),
+    [categories],
+  );
+  const storeProducts = useMemo(() => {
+    const inactiveIds = new Set(
+      categories.filter((category) => category.active === false).map((category) => category.id),
+    );
+    return products.map((product) =>
+      inactiveIds.has(product.categoryId) ? { ...product, active: false } : product,
+    );
+  }, [products, categories]);
+  const activeProducts = storeProducts.filter((product) => product.active);
 
   return (
     <>
       <AuthenticationContextProvider>
-        <CartProvider products={products}>
+        <CartProvider products={storeProducts}>
           <BrowserRouter>
             <ToastContainer />
             <Routes>
@@ -91,7 +104,7 @@ function App() {
                   element={
                     <Products
                       productList={activeProducts}
-                      categories={categories}
+                      categories={activeCategories}
                       status={catalogStatus}
                       onRetry={retryProducts}
                     />
@@ -102,7 +115,7 @@ function App() {
                   element={
                     <ProductDetail
                       productList={activeProducts}
-                      categories={categories}
+                      categories={activeCategories}
                       status={catalogStatus}
                       onRetry={retryProducts}
                     />
@@ -158,6 +171,19 @@ function App() {
                         products={products}
                         setProducts={setProducts}
                         categories={categories}
+                        setCategories={setCategories}
+                      />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/categories"
+                  element={
+                    <ProtectedRoute allowedRoles={["admin", "super-admin"]}>
+                      <Categories
+                        categories={categories}
+                        setCategories={setCategories}
+                        products={products}
                       />
                     </ProtectedRoute>
                   }
