@@ -18,8 +18,6 @@ const Users = () => {
   const [pendingRoleChange, setPendingRoleChange] = useState(null);
   const [userToToggle, setUserToToggle] = useState(null);
 
-  const isSuperAdmin = currentUser?.role === "super-admin";
-
   useEffect(() => {
     usersApi
       .getAll()
@@ -28,19 +26,15 @@ const Users = () => {
       .finally(() => setLoading(false));
   }, [token]);
 
-  const saveUser = async (userToSave, successMessage) => {
-    setSavingId(userToSave.id);
+  const saveUser = async (user, request, changes, successMessage) => {
+    setSavingId(user.id);
 
     try {
-      const updated = await usersApi.update(userToSave.id, {
-        email: userToSave.email,
-        role: userToSave.role,
-        active: userToSave.active,
-      });
+      await request();
       setUsers((current) =>
-        current.map((u) => (u.id === updated.id ? { ...u, ...updated } : u)),
+        current.map((u) => (u.id === user.id ? { ...u, ...changes } : u)),
       );
-      successToast(successMessage || "Usuario actualizado correctamente.");
+      successToast(successMessage);
     } catch (err) {
       errorToast(err.message);
     } finally {
@@ -55,7 +49,12 @@ const Users = () => {
   const confirmRoleChange = () => {
     const { user, role } = pendingRoleChange;
     setPendingRoleChange(null);
-    saveUser({ ...user, role }, "Rol actualizado correctamente.");
+    saveUser(
+      user,
+      () => usersApi.changeRole(user.id, role),
+      { role },
+      "Rol actualizado correctamente.",
+    );
   };
 
   const confirmToggleActive = () => {
@@ -63,7 +62,9 @@ const Users = () => {
     const nextActive = !user.active;
     setUserToToggle(null);
     saveUser(
-      { ...user, active: nextActive },
+      user,
+      () => usersApi.setActive(user.id, nextActive),
+      { active: nextActive },
       nextActive ? "Usuario activado." : "Usuario desactivado.",
     );
   };
@@ -72,9 +73,7 @@ const Users = () => {
     <div className="container mt-4">
       <h1 className="mb-4">USUARIOS</h1>
       <p className="text-secondary mb-4">
-        {isSuperAdmin
-          ? "Gestioná los roles y el estado de los usuarios."
-          : "Listado de usuarios (solo lectura)."}
+        Gestioná los roles y el estado de los usuarios.
       </p>
 
       {loading ? (
@@ -87,7 +86,7 @@ const Users = () => {
               <th>Email</th>
               <th>Rol</th>
               <th>Estado</th>
-              {isSuperAdmin && <th>Acciones</th>}
+              <th>Acciones</th>
             </tr>
           </thead>
           <tbody>
@@ -102,45 +101,39 @@ const Users = () => {
                   <td>{user.id}</td>
                   <td>{user.email}</td>
                   <td>
-                    {isSuperAdmin ? (
-                      <Form.Select
-                        value={selectedRole}
-                        disabled={isSelf || savingId === user.id}
-                        onChange={(e) => handleRoleChange(user, e.target.value)}
-                        style={{ maxWidth: "180px" }}
-                        aria-label={`Rol de ${user.email}`}
-                      >
-                        {ROLES.map((role) => (
-                          <option key={role} value={role}>
-                            {role}
-                          </option>
-                        ))}
-                      </Form.Select>
-                    ) : (
-                      user.role
-                    )}
+                    <Form.Select
+                      value={selectedRole}
+                      disabled={isSelf || savingId === user.id}
+                      onChange={(e) => handleRoleChange(user, e.target.value)}
+                      style={{ maxWidth: "180px" }}
+                      aria-label={`Rol de ${user.email}`}
+                    >
+                      {ROLES.map((role) => (
+                        <option key={role} value={role}>
+                          {role}
+                        </option>
+                      ))}
+                    </Form.Select>
                   </td>
                   <td>
                     <Badge bg={user.active ? "success" : "secondary"}>
                       {user.active ? "Activo" : "Inactivo"}
                     </Badge>
                   </td>
-                  {isSuperAdmin && (
-                    <td>
-                      <Button
-                        size="sm"
-                        variant={user.active ? "outline-danger" : "outline-success"}
-                        disabled={isSelf || savingId === user.id}
-                        onClick={() => setUserToToggle(user)}
-                      >
-                        {savingId === user.id
-                          ? "Guardando..."
-                          : user.active
-                            ? "Desactivar"
-                            : "Activar"}
-                      </Button>
-                    </td>
-                  )}
+                  <td>
+                    <Button
+                      size="sm"
+                      variant={user.active ? "outline-danger" : "outline-success"}
+                      disabled={isSelf || savingId === user.id}
+                      onClick={() => setUserToToggle(user)}
+                    >
+                      {savingId === user.id
+                        ? "Guardando..."
+                        : user.active
+                          ? "Desactivar"
+                          : "Activar"}
+                    </Button>
+                  </td>
                 </tr>
               );
             })}

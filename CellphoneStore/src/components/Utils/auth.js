@@ -10,6 +10,11 @@ const ROLES = {
   Superadmin: "super-admin",
 };
 
+export const toFrontRole = (role) => ROLES[role] ?? role;
+
+export const toBackRole = (role) =>
+  Object.keys(ROLES).find((key) => ROLES[key] === role) ?? role;
+
 const normalizeUser = (payload) => {
   const id = payload.id ?? payload[CLAIMS.id];
   const role = payload.role ?? payload[CLAIMS.role];
@@ -18,7 +23,7 @@ const normalizeUser = (payload) => {
     ...payload,
     id: id === undefined ? undefined : Number(id),
     email: payload.email ?? payload[CLAIMS.email],
-    role: ROLES[role] ?? role,
+    role: toFrontRole(role),
   };
 };
 

@@ -1,4 +1,6 @@
 
+import { toFrontRole, toBackRole } from "../Utils/auth";
+
 const readToken = (data) => (typeof data === "string" ? data : data?.token ?? null);
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5211";
@@ -131,6 +133,18 @@ export const ordersApi = {
 };
 
 export const usersApi = {
-  getAll: () => apiFetch("/user"),
-  update: (id, user) => apiFetch(`/user/${id}`, { method: "PUT", body: user }),
+  getAll: async () =>
+    (await apiFetch("/users")).map((user) => ({
+      ...user,
+      role: toFrontRole(user.role),
+    })),
+  changeRole: (id, role) =>
+    apiFetch(`/users/${id}/role`, {
+      method: "PUT",
+      body: { newRole: toBackRole(role) },
+    }),
+  setActive: (id, active) =>
+    apiFetch(`/users/${id}/${active ? "activate" : "desactivate"}`, {
+      method: "PUT",
+    }),
 };
