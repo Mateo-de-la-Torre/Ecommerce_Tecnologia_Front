@@ -5,7 +5,7 @@ import ProductFilters from "../ProductFilters/ProductFilters";
 import CatalogStatus from "../CatalogStatus/CatalogStatus";
 import { filterProducts, EMPTY_FILTERS } from "../Utils/products";
 
-function Products({ productList, status = "ready", onRetry }) {
+function Products({ productList, categories = [], status = "ready", onRetry }) {
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const visibleProducts = filterProducts(productList, filters);
 
@@ -21,6 +21,7 @@ function Products({ productList, status = "ready", onRetry }) {
         <ProductFilters
           filters={filters}
           onChange={setFilters}
+          categories={categories}
           showing={visibleProducts.length}
           total={productList.length}
         />

@@ -154,11 +154,8 @@ const MyOrders = () => {
                           </li>
                         ))}
                       </ul>
-                      <p className="text-end fw-semibold border-top pt-2 mb-1">
+                      <p className="text-end fw-semibold border-top pt-2 mb-0">
                         Total pagado: {formatPrice(order.total)}
-                      </p>
-                      <p className="text-secondary small text-end mb-0">
-                        Los precios de cada producto son los actuales del catálogo.
                       </p>
                     </div>
                   )}

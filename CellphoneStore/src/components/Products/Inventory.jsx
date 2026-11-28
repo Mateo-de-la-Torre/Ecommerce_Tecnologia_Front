@@ -1,4 +1,4 @@
-import { useState, useContext } from "react";
+import { useState, useContext, useEffect } from "react";
 import Table from "react-bootstrap/Table";
 import Form from "react-bootstrap/Form";
 import Button from "react-bootstrap/Button";
@@ -8,7 +8,6 @@ import { productsApi } from "../Services/api";
 import ConfirmModal from "../ConfirmModal/ConfirmModal";
 import ProductFilters from "../ProductFilters/ProductFilters";
 import {
-  CATEGORIES,
   getCategoryLabel,
   filterProducts,
   EMPTY_FILTERS,
@@ -19,7 +18,7 @@ import { formatPrice } from "../Utils/format";
 const initialProductForm = {
   name: "",
   image: "",
-  category: "",
+  categoryId: "",
   price: "",
   description: "",
   active: true,
@@ -38,7 +37,7 @@ const validateProduct = (form) => {
     errors.image =
       "Usá una ruta de /public (ej. /phones/Iphone15.webp) o una URL https://";
 
-  if (!form.category) errors.category = "Elegí una categoría.";
+  if (!form.categoryId) errors.categoryId = "Elegí una categoría.";
 
   if (form.price === "") errors.price = "El precio es obligatorio.";
   else if (!(price > 0)) errors.price = "El precio tiene que ser mayor a 0.";
@@ -50,7 +49,7 @@ const validateProduct = (form) => {
   return errors;
 };
 
-const Inventory = ({ products = [], setProducts }) => {
+const Inventory = ({ products = [], setProducts, categories = [] }) => {
   const { token } = useContext(AuthenticationContext); // credencial para los pedidos protegidos
   const [productForm, setProductForm] = useState(initialProductForm); // datos del formulario
   const [formErrors, setFormErrors] = useState({});
@@ -60,6 +59,15 @@ const Inventory = ({ products = [], setProducts }) => {
   const [productToToggle, setProductToToggle] = useState(null); // producto pendiente de dar de baja/reactivar
   const [togglingId, setTogglingId] = useState(null); // id del producto cuyo estado se está cambiando
   const [filters, setFilters] = useState(EMPTY_FILTERS);
+
+  useEffect(() => {
+    productsApi
+      .getAll()
+      .then((data) => {
+        if (Array.isArray(data)) setProducts(data);
+      })
+      .catch((error) => console.error(error));
+  }, [setProducts]);
 
   // Vuelve el formulario a su estado inicial y sale del modo edición.
   const resetForm = () => {
@@ -89,7 +97,7 @@ const Inventory = ({ products = [], setProducts }) => {
     setProductForm({
       name: product.name || "",
       image: product.image || "",
-      category: product.category || "",
+      categoryId: product.categoryId?.toString() || "",
       price: product.price?.toString() || "",
       description: product.description || "",
       active: Boolean(product.active),
@@ -119,22 +127,24 @@ const Inventory = ({ products = [], setProducts }) => {
     const payload = {
       name: productForm.name.trim(),
       image: productForm.image.trim(),
-      category: productForm.category,
+      categoryId: Number(productForm.categoryId),
       price: Number(productForm.price),
       description: productForm.description.trim(),
-      active: productForm.active,
       stock: Number(productForm.stock),
     };
+    const { active } = productForm;
 
     setSavingProduct(true);
 
     try {
       // Si estamos editando usamos PUT sobre el id; si no, POST para crear.
       if (editingProductId) {
+        const original = products.find((item) => item.id === editingProductId);
         await productsApi.update(editingProductId, payload);
-        // El backend devuelve solo un mensaje al actualizar, así que
-        // reconstruimos el producto editado en el estado local.
-        const updatedProduct = { id: editingProductId, ...payload };
+        if (original && Boolean(original.active) !== active) {
+          await productsApi.setActive(editingProductId, active);
+        }
+        const updatedProduct = { ...original, id: editingProductId, ...payload, active };
         setProducts((current) =>
           current.map((item) =>
             item.id === editingProductId ? updatedProduct : item,
@@ -145,7 +155,8 @@ const Inventory = ({ products = [], setProducts }) => {
         // Al crear, el backend sí devuelve el producto nuevo (con su id),
         // así que lo agregamos a la lista existente.
         const newProduct = await productsApi.create(payload);
-        setProducts((current) => [...current, newProduct]);
+        if (!active) await productsApi.setActive(newProduct.id, false);
+        setProducts((current) => [...current, { ...newProduct, active }]);
         successToast("Producto creado correctamente.");
       }
 
@@ -177,8 +188,8 @@ const Inventory = ({ products = [], setProducts }) => {
     setTogglingId(product.id); // marcamos este producto como "en proceso de cambio"
 
     try {
-      // Baja lógica: actualizamos el flag `active` en vez de borrar el producto.
-      await productsApi.update(product.id, { ...product, active: nextActive });
+      // Baja lógica: cambiamos el estado del producto en vez de borrarlo.
+      await productsApi.setActive(product.id, nextActive);
 
       setProducts((current) =>
         current.map((item) =>
@@ -254,20 +265,20 @@ const Inventory = ({ products = [], setProducts }) => {
               <Form.Group controlId="product-category">
                 <Form.Label>Categoría</Form.Label>
                 <Form.Select
-                  name="category"
-                  value={productForm.category}
+                  name="categoryId"
+                  value={productForm.categoryId}
                   onChange={handleInputChange}
-                  isInvalid={!!formErrors.category}
+                  isInvalid={!!formErrors.categoryId}
                 >
                   <option value="">Seleccionar categoría</option>
-                  {CATEGORIES.map((category) => (
-                    <option key={category.value} value={category.value}>
-                      {category.label}
+                  {categories.map((category) => (
+                    <option key={category.id} value={category.id}>
+                      {category.name}
                     </option>
                   ))}
                 </Form.Select>
                 <Form.Control.Feedback type="invalid">
-                  {formErrors.category}
+                  {formErrors.categoryId}
                 </Form.Control.Feedback>
               </Form.Group>
             </div>
@@ -370,6 +381,7 @@ const Inventory = ({ products = [], setProducts }) => {
         <ProductFilters
           filters={filters}
           onChange={setFilters}
+          categories={categories}
           showing={filteredProducts.length}
           total={products.length}
           searchPlaceholder="Buscar por nombre o ID..."
@@ -402,7 +414,7 @@ const Inventory = ({ products = [], setProducts }) => {
               >
                 <td>{product.id}</td>
                 <td>{product.name}</td>
-                <td>{getCategoryLabel(product.category)}</td>
+                <td>{getCategoryLabel(categories, product.categoryId)}</td>
                 <td>{formatPrice(product.price)}</td>
                 <td className={product.stock === 0 ? "text-danger fw-bold" : ""}>
                   {product.stock}

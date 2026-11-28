@@ -24,11 +24,12 @@ import {
 } from "./components/ProtectedRoute/ProtectedRoute";
 import NotFound from "./components/NotFound/NotFound";
 import CartForm from "./components/Cart/CartForm";
-import { productsApi } from "./components/Services/api";
+import { productsApi, categoriesApi } from "./components/Services/api";
 
 function App() {
   const [products, setProducts] = useState([]);
   const [productsStatus, setProductsStatus] = useState("loading");
+  const [categories, setCategories] = useState([]);
 
   const loadProducts = useCallback(() => {
     productsApi
@@ -52,6 +53,13 @@ function App() {
   useEffect(() => {
     loadProducts();
   }, [loadProducts]);
+
+  useEffect(() => {
+    categoriesApi
+      .getAll()
+      .then((data) => setCategories(Array.isArray(data) ? data : []))
+      .catch((error) => console.log(error));
+  }, []);
 
   const catalogStatus = products.length > 0 ? "ready" : productsStatus;
 
@@ -83,6 +91,7 @@ function App() {
                   element={
                     <Products
                       productList={activeProducts}
+                      categories={categories}
                       status={catalogStatus}
                       onRetry={retryProducts}
                     />
@@ -93,6 +102,7 @@ function App() {
                   element={
                     <ProductDetail
                       productList={activeProducts}
+                      categories={categories}
                       status={catalogStatus}
                       onRetry={retryProducts}
                     />
@@ -147,6 +157,7 @@ function App() {
                       <Inventory
                         products={products}
                         setProducts={setProducts}
+                        categories={categories}
                       />
                     </ProtectedRoute>
                   }

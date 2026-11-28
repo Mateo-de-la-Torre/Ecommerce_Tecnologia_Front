@@ -1,5 +1,7 @@
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
+const readToken = (data) => (typeof data === "string" ? data : data?.token ?? null);
+
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5211";
 
 export const TOKEN_KEY = "authToken";
 
@@ -20,6 +22,7 @@ const getErrorMessage = (data, status) => {
   if (typeof data === "string" && data) return data;
   if (data?.message) return data.message;
   if (data?.errors) return Object.values(data.errors).flat().join(" ");
+  if (data?.detail) return data.detail;
   if (data?.title) return data.title;
   if (status === 403) return "No tenés permisos para realizar esta acción.";
   if (status === 404) return "No se encontró el recurso solicitado.";
@@ -68,44 +71,63 @@ export const apiFetch = async (path, { method = "GET", body, auth = true } = {})
 
 export const authApi = {
   login: async (email, password) => {
-    const data = await apiFetch("/login", {
+    const data = await apiFetch("/auth/login", {
       method: "POST",
       body: { email, password },
       auth: false,
     });
-    return typeof data === "string" ? data : data?.token;
+    return readToken(data);
   },
   register: (email, password) =>
-    apiFetch("/register", {
+    apiFetch("/auth/register", {
       method: "POST",
       body: { email, password },
       auth: false,
     }),
 };
 
+export const categoriesApi = {
+  getAll: () => apiFetch("/categories", { auth: false }),
+};
+
 export const productsApi = {
-  getAll: () => apiFetch("/products", { auth: false }),
+  getAll: () => apiFetch("/products"),
   create: (product) => apiFetch("/products", { method: "POST", body: product }),
   update: (id, product) =>
     apiFetch(`/products/${id}`, { method: "PUT", body: product }),
+  setActive: (id, active) =>
+    apiFetch(`/products/${id}/${active ? "activate" : "desactivate"}`, {
+      method: "PUT",
+    }),
 };
 
 const normalizeOrder = (order) => ({
   ...order,
   status: order.status ?? "pending",
-  products: (order.products ?? []).map((product) => ({
-    ...product,
-    quantity: product.quantity ?? product.order_items?.quantity ?? 1,
-  })),
+  user: order.user ?? (order.clientEmail ? { email: order.clientEmail } : null),
+  products: order.orderDetails
+    ? order.orderDetails.map((detail) => ({
+        id: detail.productId,
+        name: detail.productName,
+        image: detail.productImage,
+        price: detail.unitPrice,
+        quantity: detail.quantity,
+      }))
+    : (order.products ?? []).map((product) => ({
+        ...product,
+        quantity: product.quantity ?? product.order_items?.quantity ?? 1,
+      })),
 });
 
+const getOrders = async () => (await apiFetch("/orders")).map(normalizeOrder);
+
 export const ordersApi = {
-  getAll: async () => (await apiFetch("/order")).map(normalizeOrder),
-  getMine: async () => (await apiFetch("/order/me")).map(normalizeOrder),
-  create: (items) => apiFetch("/order", { method: "POST", body: { items } }),
-  remove: (id) => apiFetch(`/order/${id}`, { method: "DELETE" }),
+  getAll: getOrders,
+  getMine: getOrders,
+  create: (items) => apiFetch("/orders", { method: "POST", body: { items } }),
+  remove: (id) => apiFetch(`/orders/${id}`, { method: "DELETE" }),
   updateStatus: (id, status) =>
-    apiFetch(`/order/${id}`, { method: "PUT", body: { status } }),
+    apiFetch(`/orders/${id}/status`, { method: "PUT", body: { status } }),
 };
 
 export const usersApi = {

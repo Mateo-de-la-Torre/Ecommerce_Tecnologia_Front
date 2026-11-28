@@ -1,10 +1,6 @@
-export const CATEGORIES = [
-  { value: "Cellphones", label: "Celulares" },
-  { value: "Accesories", label: "Accesorios" },
-];
-
-export const getCategoryLabel = (value) =>
-  CATEGORIES.find((c) => c.value === value)?.label || value;
+export const getCategoryLabel = (categories, categoryId) =>
+  categories.find((category) => String(category.id) === String(categoryId))
+    ?.name ?? "";
 
 export const SORT_OPTIONS = [
   { value: "", label: "Ordenar: destacados" },
@@ -36,7 +32,8 @@ export const filterProducts = (products, filters, { matchId = false } = {}) => {
       (!search ||
         normalize(product.name).includes(search) ||
         (matchId && String(product.id) === search)) &&
-      (!filters.category || product.category === filters.category) &&
+      (!filters.category ||
+        String(product.categoryId) === String(filters.category)) &&
       (!filters.status ||
         (filters.status === "active") === Boolean(product.active)),
   );

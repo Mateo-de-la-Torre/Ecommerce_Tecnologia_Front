@@ -9,12 +9,15 @@ import { canPurchase } from "../Utils/auth";
 import { formatPrice } from "../Utils/format";
 import { getCategoryLabel } from "../Utils/products";
 
-function ProductDetail({ productList, status = "ready", onRetry }) {
+function ProductDetail({ productList, categories = [], status = "ready", onRetry }) {
   const { id } = useParams();
   const navigate = useNavigate();
   const { addToCart, getMaxQuantity } = useContext(CartContext);
   const { user } = useContext(AuthenticationContext);
   const product = productList.find((p) => String(p.id) === id);
+  const categoryName = product
+    ? getCategoryLabel(categories, product.categoryId)
+    : "";
 
   return (
     <div className="container mt-4 mb-5">
@@ -33,9 +36,11 @@ function ProductDetail({ productList, status = "ready", onRetry }) {
             </div>
 
             <div className="col-12 col-md-6">
-              <Badge bg="secondary" className="mb-2">
-                {getCategoryLabel(product.category)}
-              </Badge>
+              {categoryName && (
+                <Badge bg="secondary" className="mb-2">
+                  {categoryName}
+                </Badge>
+              )}
               <h1 className="h2 fw-bold">{product.name}</h1>
               <p className="fs-3 fw-semibold mb-3">{formatPrice(product.price)}</p>
               <p className="product-detail-description">{product.description}</p>

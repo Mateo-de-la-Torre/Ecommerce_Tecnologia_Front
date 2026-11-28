@@ -1,10 +1,11 @@
 import Form from "react-bootstrap/Form";
 import Button from "react-bootstrap/Button";
-import { CATEGORIES, SORT_OPTIONS, EMPTY_FILTERS } from "../Utils/products";
+import { SORT_OPTIONS, EMPTY_FILTERS } from "../Utils/products";
 
 const ProductFilters = ({
   filters,
   onChange,
+  categories = [],
   showing,
   total,
   searchPlaceholder = "Buscar por nombre...",
@@ -34,9 +35,9 @@ const ProductFilters = ({
             aria-label="Filtrar por categoría"
           >
             <option value="">Todas las categorías</option>
-            {CATEGORIES.map((category) => (
-              <option key={category.value} value={category.value}>
-                {category.label}
+            {categories.map((category) => (
+              <option key={category.id} value={category.id}>
+                {category.name}
               </option>
             ))}
           </Form.Select>
