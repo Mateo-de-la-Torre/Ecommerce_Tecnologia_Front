@@ -1,3 +1,27 @@
+const CLAIMS = {
+  id: "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier",
+  email: "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress",
+  role: "http://schemas.microsoft.com/ws/2008/06/identity/claims/role",
+};
+
+const ROLES = {
+  Client: "user",
+  Admin: "admin",
+  Superadmin: "super-admin",
+};
+
+const normalizeUser = (payload) => {
+  const id = payload.id ?? payload[CLAIMS.id];
+  const role = payload.role ?? payload[CLAIMS.role];
+
+  return {
+    ...payload,
+    id: id === undefined ? undefined : Number(id),
+    email: payload.email ?? payload[CLAIMS.email],
+    role: ROLES[role] ?? role,
+  };
+};
+
 export const decodeToken = (token) => {
     if (!token) return null;
   try {
@@ -9,7 +33,7 @@ export const decodeToken = (token) => {
     const currentTime = Date.now() / 1000;
     if (currentTime >= decodedToken.exp) return null;
 
-    return decodedToken;
+    return normalizeUser(decodedToken);
   } catch (error) {
     console.error('Error decodificando el token:', error);
     return null;
