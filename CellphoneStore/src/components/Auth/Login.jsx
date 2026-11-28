@@ -1,6 +1,5 @@
 import { useState, useRef, useContext } from "react";
-import { Button, Card, Col, Form, FormGroup, Row } from "react-bootstrap";
-import { errorToast, successToast } from "../Notification/Notification";
+import { Alert, Button, Card, Col, Form, FormGroup, Row } from "react-bootstrap";
 import { useLocation, useNavigate } from "react-router";
 import { AuthenticationContext } from "../Services/Auth/auth.context";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
@@ -9,11 +8,12 @@ import { authApi } from "../Services/api";
 const Login = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { handleUserLogin } = useContext(AuthenticationContext);
+  const { handleUserLogin, sessionExpired } = useContext(AuthenticationContext);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState({ email: false, password: false });
   const [showPassword, setShowPassword] = useState(false);
+  const [formError, setFormError] = useState("");
 
   const emailRef = useRef(null);
   const passwordRef = useRef(null);
@@ -21,11 +21,13 @@ const Login = () => {
   const handleEmailChange = (event) => {
     setEmail(event.target.value);
     setErrors({ ...errors, email: false });
+    setFormError("");
   };
 
   const handlePasswordChange = (event) => {
     setPassword(event.target.value);
     setErrors({ ...errors, password: false });
+    setFormError("");
   };
 
   const handleSubmit = async (event) => {
@@ -33,14 +35,12 @@ const Login = () => {
 
     if (!email.length || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       setErrors({ email: true, password: false });
-      errorToast("Ingrese email válido.");
       emailRef.current.focus();
       return;
     }
 
     if (!password.length) {
       setErrors({ email: false, password: true });
-      errorToast("Ingresá tu contraseña.");
       passwordRef.current.focus();
       return;
     }
@@ -52,13 +52,11 @@ const Login = () => {
 
       setErrors({ email: false, password: false });
 
-      successToast("Ha iniciado sesión");
-
       navigate(location.state?.from || "/home", { replace: true });
 
     } catch (error) {
       console.error(error);
-      errorToast(error.message || "Error al iniciar sesión");
+      setFormError(error.message || "Error al iniciar sesión");
     }
   };
 
@@ -92,6 +90,16 @@ const Login = () => {
               Accede a tu cuenta para gestionar tus pedidos y productos.
             </p>
           </div>
+
+          {formError ? (
+            <Alert variant="danger" role="alert">{formError}</Alert>
+          ) : location.state?.registered ? (
+            <Alert variant="success">Tu cuenta se creó correctamente. Ya podés iniciar sesión.</Alert>
+          ) : sessionExpired ? (
+            <Alert variant="warning">Tu sesión expiró. Volvé a iniciar sesión.</Alert>
+          ) : location.state?.from ? (
+            <Alert variant="info">Iniciá sesión para continuar.</Alert>
+          ) : null}
 
           <Form onSubmit={handleSubmit} noValidate>
             <FormGroup className="mb-4">

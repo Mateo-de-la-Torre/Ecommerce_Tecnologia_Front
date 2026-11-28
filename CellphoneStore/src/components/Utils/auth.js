@@ -16,14 +16,13 @@ export const toBackRole = (role) =>
   Object.keys(ROLES).find((key) => ROLES[key] === role) ?? role;
 
 const normalizeUser = (payload) => {
-  const id = payload.id ?? payload[CLAIMS.id];
-  const role = payload.role ?? payload[CLAIMS.role];
+  const id = payload[CLAIMS.id];
 
   return {
     ...payload,
     id: id === undefined ? undefined : Number(id),
-    email: payload.email ?? payload[CLAIMS.email],
-    role: toFrontRole(role),
+    email: payload[CLAIMS.email],
+    role: toFrontRole(payload[CLAIMS.role]),
   };
 };
 

@@ -81,10 +81,10 @@ const Inventory = ({ products = [], setProducts, categories = [], setCategories 
   }, [setCategories]);
 
   const isCategoryInactive = (categoryId) =>
-    categories.some((category) => category.id === categoryId && category.active === false);
+    categories.some((category) => category.id === categoryId && !category.active);
   const originalCategoryId = products.find((item) => item.id === editingProductId)?.categoryId;
   const selectableCategories = categories.filter(
-    (category) => category.active !== false || category.id === originalCategoryId,
+    (category) => category.active || category.id === originalCategoryId,
   );
 
   // Vuelve el formulario a su estado inicial y sale del modo edición.
@@ -132,7 +132,6 @@ const Inventory = ({ products = [], setProducts, categories = [], setCategories 
     const errors = validateProduct(productForm);
     if (Object.keys(errors).length) {
       setFormErrors(errors);
-      errorToast("Revisá los campos marcados en rojo.");
       return;
     }
 
@@ -292,7 +291,7 @@ const Inventory = ({ products = [], setProducts, categories = [], setCategories 
                   {selectableCategories.map((category) => (
                     <option key={category.id} value={category.id}>
                       {category.name}
-                      {category.active === false ? " (inactiva)" : ""}
+                      {category.active ? "" : " (inactiva)"}
                     </option>
                   ))}
                 </Form.Select>

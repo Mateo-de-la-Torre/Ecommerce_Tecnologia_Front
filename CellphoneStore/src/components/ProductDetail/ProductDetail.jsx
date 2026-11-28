@@ -4,15 +4,31 @@ import Button from "react-bootstrap/Button";
 import Badge from "react-bootstrap/Badge";
 import CatalogStatus from "../CatalogStatus/CatalogStatus";
 import { CartContext } from "../Cart/CartContext";
+import { useAddToCart } from "../Cart/useAddToCart";
 import { AuthenticationContext } from "../Services/Auth/auth.context";
 import { canPurchase } from "../Utils/auth";
 import { formatPrice } from "../Utils/format";
 import { getCategoryLabel } from "../Utils/products";
 
+function AddToCartButton({ product }) {
+  const addButton = useAddToCart(product);
+  return (
+    <Button
+      variant={addButton.added ? "success" : "outline-primary"}
+      size="lg"
+      className="btn-add-to-cart"
+      disabled={addButton.disabled}
+      onClick={addButton.add}
+    >
+      {addButton.label}
+    </Button>
+  );
+}
+
 function ProductDetail({ productList, categories = [], status = "ready", onRetry }) {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { addToCart, getMaxQuantity } = useContext(CartContext);
+  const { getMaxQuantity } = useContext(CartContext);
   const { user } = useContext(AuthenticationContext);
   const product = productList.find((p) => String(p.id) === id);
   const categoryName = product
@@ -63,15 +79,7 @@ function ProductDetail({ productList, categories = [], status = "ready", onRetry
                     >
                       Comprar ahora
                     </Button>
-                    <Button
-                      variant="outline-primary"
-                      size="lg"
-                      className="btn-add-to-cart"
-                      disabled={getMaxQuantity(product) <= 0}
-                      onClick={() => addToCart(product)}
-                    >
-                      {getMaxQuantity(product) <= 0 ? "Sin stock" : "Agregar al carrito"}
-                    </Button>
+                    <AddToCartButton product={product} />
                   </div>
                 </>
               ) : (

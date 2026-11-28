@@ -1,12 +1,9 @@
 import { useEffect, useState } from "react";
 import { AuthenticationContext } from "./auth.context";
 import { decodeToken } from "../../Utils/auth";
-import { errorToast } from "../../Notification/Notification";
 import { TOKEN_KEY, setUnauthorizedHandler } from "../api";
 
 const tokenValue = TOKEN_KEY;
-const notifySessionExpired = () =>
-  errorToast("Tu sesión expiró. Volvé a iniciar sesión.");
 const storedToken = localStorage.getItem(tokenValue);
 // Asegurarse de que storedToken sea null si está vacío o inválido
 const initialUser =
@@ -17,12 +14,14 @@ if (!validToken) localStorage.removeItem(tokenValue);
 export const AuthenticationContextProvider = ({ children }) => {
   const [token, setToken] = useState(validToken);
   const [user, setUser] = useState(initialUser);
+  const [sessionExpired, setSessionExpired] = useState(false);
   const isAuthenticated = !!user;
 
   const handleUserLogin = (token) => {
     localStorage.setItem(tokenValue, token);
     setToken(token);
     setUser(decodeToken(token));
+    setSessionExpired(false);
   };
 
   const handleUserLogout = () => {
@@ -37,7 +36,7 @@ export const AuthenticationContextProvider = ({ children }) => {
     const msUntilExpiration = user.exp * 1000 - Date.now();
     const timer = setTimeout(() => {
       handleUserLogout();
-      notifySessionExpired();
+      setSessionExpired(true);
     }, Math.max(msUntilExpiration, 0));
 
     return () => clearTimeout(timer);
@@ -46,7 +45,7 @@ export const AuthenticationContextProvider = ({ children }) => {
   useEffect(() => {
     setUnauthorizedHandler(() => {
       handleUserLogout();
-      notifySessionExpired();
+      setSessionExpired(true);
     });
     return () => setUnauthorizedHandler(() => {});
   }, []);
@@ -59,6 +58,7 @@ export const AuthenticationContextProvider = ({ children }) => {
         handleUserLogin,
         handleUserLogout,
         isAuthenticated,
+        sessionExpired,
       }}
     >
       {children}

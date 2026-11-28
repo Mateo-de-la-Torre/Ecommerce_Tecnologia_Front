@@ -1,6 +1,5 @@
 import { useContext, useEffect, useMemo, useState } from "react";
 import { CartContext } from "./CartContext";
-import { toast } from "react-toastify";
 import { AuthenticationContext } from "../Services/Auth/auth.context";
 import { canPurchase } from "../Utils/auth";
 
@@ -90,23 +89,14 @@ export const CartProvider = ({ children, products = [] }) => {
     } = useMemo(() => syncCart(storedItems, products), [storedItems, products]);
 
     const addToCart = (product) => {
-        if (!canPurchase(user)) {
-            toast.warning("Las cuentas de administración no pueden comprar.");
-            return;
-        }
+        if (!canPurchase(user)) return false;
 
         const existing = cartItems.find((item) => item.id === product.id);
         const currentQuantity = existing ? existing.quantity : 0;
 
-        if (currentQuantity + 1 > getMaxQuantity(product)) {
-            toast.warning(
-                `No hay más stock de ${product.name} (disponible: ${product.stock})`,
-            );
-            return;
-        }
+        if (currentQuantity + 1 > getMaxQuantity(product)) return false;
 
         if (existing) {
-            toast.info(`Se agregó un item más del producto: ${product.name}`);
             setStoredItems(
                 cartItems.map((item) =>
                     item.id === product.id
@@ -115,10 +105,13 @@ export const CartProvider = ({ children, products = [] }) => {
                 ),
             );
         } else {
-            toast.success(`${product.name} agregado al carrito`);
             setStoredItems([...cartItems, { ...product, quantity: 1 }]);
         }
+        return true;
     };
+
+    const getQuantityInCart = (productId) =>
+        cartItems.find((item) => item.id === productId)?.quantity ?? 0;
 
     //elimina por completo un producto del carrito
     const removeFromCart = (productId) => {
@@ -133,12 +126,7 @@ export const CartProvider = ({ children, products = [] }) => {
         }
 
         const item = cartItems.find((i) => i.id === productId);
-        if (item && quantity > getMaxQuantity(item)) {
-            toast.warning(
-                `No hay más stock de ${item.name} (disponible: ${item.stock})`,
-            );
-            return;
-        }
+        if (item && quantity > getMaxQuantity(item)) return;
 
         //setea nueva cantidad de items meintras item.id === proudctId
         setStoredItems(
@@ -165,6 +153,7 @@ export const CartProvider = ({ children, products = [] }) => {
         itemCount,
         totalPrice,
         getMaxQuantity,
+        getQuantityInCart,
         cartNotices: { removed, adjusted },
     };
 

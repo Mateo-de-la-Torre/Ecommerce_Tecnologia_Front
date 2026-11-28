@@ -6,7 +6,6 @@ import Layout from "./components/Layout/Layout";
 import FaqAccordion from "./components/FAQ/FaqAccordion";
 import Products from "./components/Products/Products";
 import ProductDetail from "./components/ProductDetail/ProductDetail";
-import { errorToast } from "./components/Notification/Notification";
 import { ToastContainer } from "react-toastify";
 import Login from "./components/Auth/Login";
 import Register from "./components/Auth/Register";
@@ -42,7 +41,6 @@ function App() {
       .catch((error) => {
         console.log(error);
         setProductsStatus("error");
-        errorToast("No se pudieron cargar los productos");
       });
   }, []);
 
@@ -67,12 +65,12 @@ function App() {
   // La tienda (Home/Products) solo muestra productos activos; el panel de
   // Inventario sigue recibiendo la lista completa para poder reactivarlos.
   const activeCategories = useMemo(
-    () => categories.filter((category) => category.active !== false),
+    () => categories.filter((category) => category.active),
     [categories],
   );
   const storeProducts = useMemo(() => {
     const inactiveIds = new Set(
-      categories.filter((category) => category.active === false).map((category) => category.id),
+      categories.filter((category) => !category.active).map((category) => category.id),
     );
     return products.map((product) =>
       inactiveIds.has(product.categoryId) ? { ...product, active: false } : product,
@@ -85,7 +83,13 @@ function App() {
       <AuthenticationContextProvider>
         <CartProvider products={storeProducts}>
           <BrowserRouter>
-            <ToastContainer />
+            <ToastContainer
+              position="bottom-center"
+              autoClose={2500}
+              hideProgressBar
+              newestOnTop
+              limit={3}
+            />
             <Routes>
               <Route element={<Layout />}>
                 <Route path="/" element={<Navigate to="/home" replace />} />

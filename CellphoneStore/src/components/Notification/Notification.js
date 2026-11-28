@@ -1,13 +1,13 @@
-import { Bounce, toast } from "react-toastify";
+import { Slide, toast } from "react-toastify";
 
 const defaultNotificationConfig = {
-    position: "top-right",
-    autoClose: 5000,
-    hideProgressBar: false,
-    closeOnClick: false,
-    draggable: true,
+    position: "bottom-center",
+    autoClose: 2500,
+    hideProgressBar: true,
+    closeOnClick: true,
+    draggable: false,
     progress: undefined,
-    transition: Bounce,
+    transition: Slide,
 }
 
 const currentTheme = () =>
@@ -18,6 +18,7 @@ const currentTheme = () =>
 export const errorToast = (message, config) => {
   return toast.error(message, {
       ...defaultNotificationConfig,
+      autoClose: 5000,
       theme: currentTheme(),
       toastId: message,
       ...config

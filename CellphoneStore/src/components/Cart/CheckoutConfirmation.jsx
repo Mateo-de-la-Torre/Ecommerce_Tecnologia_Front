@@ -2,7 +2,6 @@ import { useState, useContext, useRef } from "react";
 import Button from "react-bootstrap/Button";
 import Table from "react-bootstrap/Table";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
-import { errorToast } from "../Notification/Notification";
 import { AuthenticationContext } from "../Services/Auth/auth.context";
 import { useCart } from "./UseCart";
 import { ordersApi } from "../Services/api";
@@ -37,6 +36,7 @@ const CheckoutConfirmation = ({
   const { token } = useContext(AuthenticationContext);
   const [confirmation, setConfirmation] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  const [purchaseError, setPurchaseError] = useState("");
   const submittingRef = useRef(false);
   const navigate = useNavigate();
 
@@ -50,13 +50,13 @@ const CheckoutConfirmation = ({
     if (submittingRef.current) return;
 
     if (!token) {
-      errorToast("Debes iniciar sesión para confirmar la compra.");
       goToLogin();
       return;
     }
 
     submittingRef.current = true;
     setSubmitting(true);
+    setPurchaseError("");
 
     try {
       //guarda el precio y la lista de producto de la orden a la BDD
@@ -85,7 +85,7 @@ const CheckoutConfirmation = ({
       }
 
       onPurchase?.();
-      errorToast(error.message || "No se pudo confirmar la compra");
+      setPurchaseError(error.message || "No se pudo confirmar la compra");
     } finally {
       submittingRef.current = false;
       setSubmitting(false);
@@ -166,6 +166,12 @@ const CheckoutConfirmation = ({
               ))}
             </tbody>
           </Table>
+
+          {purchaseError && (
+            <div className="alert alert-danger" role="alert">
+              {purchaseError}
+            </div>
+          )}
 
           {cartItems.length > 0 && (
             <div className="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">

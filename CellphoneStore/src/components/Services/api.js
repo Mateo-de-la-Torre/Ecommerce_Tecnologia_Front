@@ -1,8 +1,6 @@
 
 import { toFrontRole, toBackRole } from "../Utils/auth";
 
-const readToken = (data) => (typeof data === "string" ? data : data?.token ?? null);
-
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5211";
 
 export const TOKEN_KEY = "authToken";
@@ -22,7 +20,6 @@ export class ApiError extends Error {
 
 const getErrorMessage = (data, status) => {
   if (typeof data === "string" && data) return data;
-  if (data?.message) return data.message;
   if (data?.errors) return Object.values(data.errors).flat().join(" ");
   if (data?.detail) return data.detail;
   if (data?.title) return data.title;
@@ -78,7 +75,7 @@ export const authApi = {
       body: { email, password },
       auth: false,
     });
-    return readToken(data);
+    return data?.token ?? null;
   },
   register: (email, password) =>
     apiFetch("/auth/register", {
@@ -113,20 +110,14 @@ export const productsApi = {
 
 const normalizeOrder = (order) => ({
   ...order,
-  status: order.status ?? "pending",
-  user: order.user ?? (order.clientEmail ? { email: order.clientEmail } : null),
-  products: order.orderDetails
-    ? order.orderDetails.map((detail) => ({
-        id: detail.productId,
-        name: detail.productName,
-        image: detail.productImage,
-        price: detail.unitPrice,
-        quantity: detail.quantity,
-      }))
-    : (order.products ?? []).map((product) => ({
-        ...product,
-        quantity: product.quantity ?? product.order_items?.quantity ?? 1,
-      })),
+  user: order.clientEmail ? { email: order.clientEmail } : null,
+  products: (order.orderDetails ?? []).map((detail) => ({
+    id: detail.productId,
+    name: detail.productName,
+    image: detail.productImage,
+    price: detail.unitPrice,
+    quantity: detail.quantity,
+  })),
 });
 
 const getOrders = async () => (await apiFetch("/orders")).map(normalizeOrder);

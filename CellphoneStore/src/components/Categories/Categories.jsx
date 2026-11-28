@@ -114,7 +114,7 @@ const Categories = ({ categories = [], setCategories, products = [] }) => {
 
   const confirmToggleActive = async () => {
     const category = categoryToToggle;
-    const nextActive = category.active === false;
+    const nextActive = !category.active;
     setCategoryToToggle(null);
     setSavingId(category.id);
     try {
@@ -131,7 +131,7 @@ const Categories = ({ categories = [], setCategories, products = [] }) => {
   };
 
   const toggleCount = categoryToToggle ? countProducts(categoryToToggle.id) : 0;
-  const toggleIsActive = categoryToToggle?.active !== false;
+  const toggleIsActive = Boolean(categoryToToggle?.active);
 
   return (
     <div className="container mt-4">
@@ -179,7 +179,7 @@ const Categories = ({ categories = [], setCategories, products = [] }) => {
               const isEditing = editingId === category.id;
               const isSaving = savingId === category.id;
               const productCount = countProducts(category.id);
-              const isActive = category.active !== false;
+              const isActive = category.active;
               return (
                 <tr key={category.id}>
                   <td>{category.id}</td>

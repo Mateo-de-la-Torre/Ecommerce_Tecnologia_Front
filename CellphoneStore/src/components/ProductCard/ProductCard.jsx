@@ -1,5 +1,5 @@
 import { useContext } from "react"; 
-import { CartContext } from "../Cart/CartContext";
+import { useAddToCart } from "../Cart/useAddToCart";
 import { AuthenticationContext } from "../Services/Auth/auth.context";
 import { canPurchase } from "../Utils/auth";
 import Button from "react-bootstrap/Button";
@@ -10,9 +10,8 @@ import { formatPrice } from "../Utils/format";
 
 function ProductCard({ product }) {
 
-  const { addToCart, getMaxQuantity } = useContext(CartContext);
+  const addButton = useAddToCart(product);
   const { user } = useContext(AuthenticationContext);
-  const outOfStock = getMaxQuantity(product) <= 0;
   const isCustomer = canPurchase(user);
 
   return (
@@ -46,12 +45,12 @@ function ProductCard({ product }) {
 
         {isCustomer ? (
           <Button
-            variant="dark"
+            variant={addButton.added ? "success" : "dark"}
             className="product-card-action"
-            disabled={outOfStock}
-            onClick={() => addToCart(product)}
+            disabled={addButton.disabled}
+            onClick={addButton.add}
           >
-            {outOfStock ? "Sin stock" : "Agregar al carrito"}
+            {addButton.label}
           </Button>
         ) : (
           <p className="text-muted small mb-0">

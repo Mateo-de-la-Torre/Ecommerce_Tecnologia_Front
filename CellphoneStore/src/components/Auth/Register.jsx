@@ -1,9 +1,8 @@
 import { useLocation, useNavigate } from "react-router";
 import { useState, useRef } from "react";
-import { Card, Form, Button } from "react-bootstrap";
+import { Alert, Card, Form, Button } from "react-bootstrap";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 
-import { errorToast, successToast } from "../Notification/Notification";
 import { authApi } from "../Services/api";
 
 const Register = () => {
@@ -15,6 +14,7 @@ const Register = () => {
   const [errors, setErrors] = useState({ email: false, password: false });
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [formError, setFormError] = useState("");
   const submittingRef = useRef(false);
 
   const emailRef = useRef(null);
@@ -23,11 +23,13 @@ const Register = () => {
   const handleEmailChange = (event) => {
     setEmail(event.target.value);
     setErrors({ ...errors, email: false });
+    setFormError("");
   };
 
   const handlePasswordChange = (event) => {
     setPassword(event.target.value);
     setErrors({ ...errors, password: false });
+    setFormError("");
   };
 
   const handleSubmit = async (event) => {
@@ -36,7 +38,6 @@ const Register = () => {
 
     if (!email.length || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       setErrors({ email: true, password: false });
-      errorToast("Debes ingresar un email válido para registrarte.");
       emailRef.current.focus();
       return;
     }
@@ -48,9 +49,6 @@ const Register = () => {
       !/\d/.test(password)
     ) {
       setErrors({ email: false, password: true });
-      errorToast(
-        "Debes completar la contraseña, mínimo 8 caracteres, una mayúscula y un número.",
-      );
       passwordRef.current.focus();
       return;
     }
@@ -61,12 +59,11 @@ const Register = () => {
     try {
       await authApi.register(email, password);
 
-      successToast("Usted se ha registrado");
-      navigate("/login", { state: location.state });
+      navigate("/login", { state: { ...location.state, registered: true } });
       
     } catch (error) {
       console.error(error);
-      errorToast(error.message);
+      setFormError(error.message);
       submittingRef.current = false;
       setSubmitting(false);
     }
@@ -102,6 +99,10 @@ const Register = () => {
               Regístrate para comenzar a gestionar tus pedidos y productos.
             </p>
           </div>
+
+          {formError && (
+            <Alert variant="danger" role="alert">{formError}</Alert>
+          )}
 
           <Form onSubmit={handleSubmit} noValidate>
             <Form.Group className="mb-4">

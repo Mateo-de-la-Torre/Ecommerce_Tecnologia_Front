@@ -1,5 +1,4 @@
 import { useRef, useState } from "react";
-import { successToast, errorToast } from "../Notification/Notification";
 import emailjs from "@emailjs/browser";
 
 const ContactForm = () => {
@@ -10,6 +9,9 @@ const ContactForm = () => {
     message: "",
   });
   const [sending, setSending] = useState(false);
+  const [errors, setErrors] = useState({});
+  const [sendError, setSendError] = useState("");
+  const [sent, setSent] = useState(false);
   const sendingRef = useRef(false);
 
   const handleChange = (e) => {
@@ -17,6 +19,8 @@ const ContactForm = () => {
       ...form,
       [e.target.name]: e.target.value,
     });
+    setErrors({ ...errors, [e.target.name]: undefined });
+    setSendError("");
   };
 
   const handleSubmit = (e) => {
@@ -24,25 +28,17 @@ const ContactForm = () => {
     if (sendingRef.current) return;
 
     // Validaciones
-    if (form.name.trim().length < 3) {
-      errorToast("Nombre muy corto (mínimo 3 caracteres)");
-      return;
-    }
+    const newErrors = {};
+    if (form.name.trim().length < 3)
+      newErrors.name = "Nombre muy corto (mínimo 3 caracteres)";
+    if (!/\S+@\S+\.\S+/.test(form.email)) newErrors.email = "Email inválido";
+    if (form.asunto.trim().length < 3)
+      newErrors.asunto = "Por favor, ingresa un asunto";
+    if (form.message.trim().length < 10)
+      newErrors.message = "El mensaje es muy corto (mínimo 10 caracteres)";
 
-    if (!/\S+@\S+\.\S+/.test(form.email)) {
-      errorToast("Email inválido");
-      return;
-    }
-
-    if (form.asunto.trim().length < 3) {
-      errorToast("Por favor, ingresa un asunto");
-      return;
-    }
-
-    if (form.message.trim().length < 10) {
-      errorToast("El mensaje es muy corto (mínimo 10 caracteres)");
-      return;
-    }
+    setErrors(newErrors);
+    if (Object.keys(newErrors).length) return;
 
     sendingRef.current = true;
     setSending(true);
@@ -56,11 +52,11 @@ const ContactForm = () => {
         "0E0XEFX7qlZUt2V2R",
       )
       .then(() => {
-        successToast("¡Mail enviado con éxito!");
         setForm({ name: "", email: "", asunto: "", message: "" }); // Resetea el estado
+        setSent(true);
       })
       .catch((error) => {
-        errorToast("Error al enviar el mail");
+        setSendError("No se pudo enviar el mensaje. Intentá nuevamente.");
         console.error("EmailJS Error:", error);
       })
       .finally(() => {
@@ -81,7 +77,21 @@ const ContactForm = () => {
     </p>
     
     <div className="w-100 contact-card" style={{ maxWidth: "750px" }}>
-      <form onSubmit={handleSubmit}>
+      {sent ? (
+        <div className="text-center py-4" role="status">
+          <h3 className="fw-bold mb-3">¡Gracias por escribirnos!</h3>
+          <p className="text-muted mb-4">
+            Recibimos tu consulta. Te respondemos en menos de 24 horas laborables.
+          </p>
+          <button type="button" className="btn btn-outline-secondary" onClick={() => setSent(false)}>
+            Enviar otra consulta
+          </button>
+        </div>
+      ) : (
+      <form onSubmit={handleSubmit} noValidate>
+        {sendError && (
+          <div className="alert alert-danger" role="alert">{sendError}</div>
+        )}
         
         <div className="row">
           <div className="col-md-6 mb-4">
@@ -94,9 +104,10 @@ const ContactForm = () => {
               name="name" 
               value={form.name}
               onChange={handleChange}
-              className="form-control contact-input"
+              className={`form-control contact-input${errors.name ? " is-invalid" : ""}`}
               placeholder="Tu nombre completo"
             />
+            {errors.name && <div className="invalid-feedback">{errors.name}</div>}
           </div>
 
           <div className="col-md-6 mb-4">
@@ -109,9 +120,10 @@ const ContactForm = () => {
               name="email" 
               value={form.email}
               onChange={handleChange}
-              className="form-control contact-input"
+              className={`form-control contact-input${errors.email ? " is-invalid" : ""}`}
               placeholder="correo@ejemplo.com"
             />
+            {errors.email && <div className="invalid-feedback">{errors.email}</div>}
           </div>
         </div>
 
@@ -125,9 +137,10 @@ const ContactForm = () => {
             name="asunto" 
             value={form.asunto}
             onChange={handleChange}
-            className="form-control contact-input"
+            className={`form-control contact-input${errors.asunto ? " is-invalid" : ""}`}
             placeholder="¿En qué podemos ayudarte?"
           />
+          {errors.asunto && <div className="invalid-feedback">{errors.asunto}</div>}
         </div>
 
         <div className="mb-4">
@@ -139,10 +152,11 @@ const ContactForm = () => {
             name="message" 
             value={form.message}
             onChange={handleChange}
-            className="form-control contact-input"
+            className={`form-control contact-input${errors.message ? " is-invalid" : ""}`}
             rows="5"
             placeholder="Describe tu consulta técnica detalladamente..."
           ></textarea>
+          {errors.message && <div className="invalid-feedback">{errors.message}</div>}
         </div>
 
         <button
@@ -158,6 +172,7 @@ const ContactForm = () => {
         </div>
 
       </form>
+      )}
     </div>
   </div>
 );

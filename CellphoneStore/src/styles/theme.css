@@ -456,3 +456,20 @@ footer a:hover {
   background: #dcdcdc;
   margin: 1rem auto;
 }
+
+/* Animación del contador del carrito al agregar un producto */
+@keyframes cart-badge-bump {
+  0% { transform: translate(-50%, -50%) scale(1); }
+  40% { transform: translate(-50%, -50%) scale(1.45); }
+  100% { transform: translate(-50%, -50%) scale(1); }
+}
+
+.cart-badge-bump {
+  animation: cart-badge-bump 0.35s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cart-badge-bump {
+    animation: none;
+  }
+}

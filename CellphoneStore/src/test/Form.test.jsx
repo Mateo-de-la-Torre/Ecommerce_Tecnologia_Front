@@ -2,18 +2,11 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import { describe, test, expect, vi } from "vitest";
 import ContactForm from "../components/ContactForm/ContactForm";
 
-vi.mock("../components/Notification/Notification", () => ({
-  successToast: vi.fn(),
-  errorToast: vi.fn(),
-}));
-
 vi.mock("@emailjs/browser", () => ({
   default: {
     sendForm: vi.fn(),
   },
 }));
-
-import { errorToast } from "../components/Notification/Notification";
 
 describe("ContactForm", () => {
   test("debe mostrar error si el nombre es muy corto", () => {
@@ -33,8 +26,8 @@ describe("ContactForm", () => {
 
     fireEvent.click(screen.getByText(/Enviar Consulta/i));
 
-    expect(errorToast).toHaveBeenCalledWith(
-      "Nombre muy corto (mínimo 3 caracteres)",
-    );
+    expect(screen.getByText("Nombre muy corto (mínimo 3 caracteres)")).toBeTruthy();
+    expect(screen.getByText("El mensaje es muy corto (mínimo 10 caracteres)")).toBeTruthy();
+    expect(screen.getByPlaceholderText("Tu nombre completo").className).toContain("is-invalid");
   });
 });
