@@ -145,4 +145,9 @@ export const usersApi = {
     apiFetch(`/users/${id}/${active ? "activate" : "desactivate"}`, {
       method: "PUT",
     }),
+  changePassword: (currentPassword, newPassword) =>
+    apiFetch("/users/me/password", {
+      method: "PUT",
+      body: { currentPassword, newPassword },
+    }),
 };
