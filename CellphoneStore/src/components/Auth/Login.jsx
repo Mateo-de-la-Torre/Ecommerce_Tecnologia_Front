@@ -1,6 +1,6 @@
 import { useState, useRef, useContext } from "react";
 import { Alert, Button, Card, Col, Form, FormGroup, Row } from "react-bootstrap";
-import { useLocation, useNavigate } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import { AuthenticationContext } from "../Services/Auth/auth.context";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { authApi } from "../Services/api";
@@ -9,7 +9,7 @@ const Login = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { handleUserLogin, sessionExpired } = useContext(AuthenticationContext);
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(location.state?.email ?? "");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState({ email: false, password: false });
   const [showPassword, setShowPassword] = useState(false);
@@ -93,6 +93,8 @@ const Login = () => {
 
           {formError ? (
             <Alert variant="danger" role="alert">{formError}</Alert>
+          ) : location.state?.passwordChanged ? (
+            <Alert variant="success">Tu contraseña se actualizó. Ya podés iniciar sesión.</Alert>
           ) : location.state?.registered ? (
             <Alert variant="success">Tu cuenta se creó correctamente. Ya podés iniciar sesión.</Alert>
           ) : sessionExpired ? (
@@ -186,6 +188,16 @@ const Login = () => {
                   Debes ingresar tu contraseña.
                 </p>
               )}
+
+              <div className="text-end mt-2">
+                <Link
+                  to="/forgot-password"
+                  state={{ ...location.state, email }}
+                  className="small"
+                >
+                  ¿Olvidaste tu contraseña?
+                </Link>
+              </div>
             </FormGroup>
 
             <Button

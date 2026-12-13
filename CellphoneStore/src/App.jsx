@@ -10,6 +10,8 @@ import { ToastContainer } from "react-toastify";
 import Login from "./components/Auth/Login";
 import Register from "./components/Auth/Register";
 import ChangePassword from "./components/Auth/ChangePassword";
+import ForgotPassword from "./components/Auth/ForgotPassword";
+import ResetPassword from "./components/Auth/ResetPassword";
 import Inventory from "./components/Products/Inventory";
 import Orders from "./components/Orders/Orders";
 import MyOrders from "./components/MyOrders/MyOrders";
@@ -144,6 +146,15 @@ function App() {
                     </GuestRoute>
                   }
                 />
+                <Route
+                  path="/forgot-password"
+                  element={
+                    <GuestRoute>
+                      <ForgotPassword />
+                    </GuestRoute>
+                  }
+                />
+                <Route path="/reset-password" element={<ResetPassword />} />
                 <Route
                   path="/change-password"
                   element={
