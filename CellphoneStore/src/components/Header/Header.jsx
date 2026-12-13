@@ -89,6 +89,13 @@ const Header = () => {
                     Mis pedidos
                   </NavDropdown.Item>
                 )}
+                <NavDropdown.Item
+                  as={NavLink}
+                  to="/change-password"
+                  eventKey="/change-password"
+                >
+                  Cambiar contraseña
+                </NavDropdown.Item>
                 <NavDropdown.Divider />
                 <NavDropdown.Item
                   eventKey="logout"

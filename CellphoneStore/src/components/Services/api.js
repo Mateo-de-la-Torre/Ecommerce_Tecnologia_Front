@@ -83,6 +83,18 @@ export const authApi = {
       body: { email, password },
       auth: false,
     }),
+  forgotPassword: (email) =>
+    apiFetch("/auth/forgot-password", {
+      method: "POST",
+      body: { email },
+      auth: false,
+    }),
+  resetPassword: (email, token, newPassword) =>
+    apiFetch("/auth/reset-password", {
+      method: "POST",
+      body: { email, token, newPassword },
+      auth: false,
+    }),
 };
 
 export const categoriesApi = {
@@ -144,5 +156,10 @@ export const usersApi = {
   setActive: (id, active) =>
     apiFetch(`/users/${id}/${active ? "activate" : "desactivate"}`, {
       method: "PUT",
+    }),
+  changePassword: (currentPassword, newPassword) =>
+    apiFetch("/users/me/password", {
+      method: "PUT",
+      body: { currentPassword, newPassword },
     }),
 };
